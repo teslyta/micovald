@@ -155,7 +155,27 @@ function sync() {
     if (document.getElementById('ship-cost')) document.getElementById('ship-cost').innerText = sc + ' ₽';
     if (document.getElementById('pickup-box')) document.getElementById('pickup-box').style.display = (st === 'pickup') ? 'block' : 'none';
     let zipEl = document.getElementById('zip-in'), addrEl = document.getElementById('addr-in');
-    if (zipEl && addrEl && st === 'pickup') { zipEl.value = '190000'; addrEl.value = 'г. Санкт-Петербург, Самовывоз со склада MICOVALD, д. 1'; }
+    let countryEl = document.getElementById('country-in');
+    if (zipEl && addrEl) {
+        if (st === 'pickup') {
+            if (countryEl) countryEl.parentElement.style.display = 'none';
+            zipEl.parentElement.style.display = 'none';
+            zipEl.value = '190000';
+            addrEl.readOnly = true;
+            addrEl.style.background = '#F1F5F9';
+            addrEl.value = 'Самовывоз со склада производителя (г. Санкт-Петербург)';
+        } else {
+            if (countryEl) countryEl.parentElement.style.display = '';
+            zipEl.parentElement.style.display = '';
+            if (addrEl.readOnly) {
+                addrEl.readOnly = false;
+                addrEl.style.background = '#FFFFFF';
+                addrEl.value = '';
+                if (zipEl.value === '190000') zipEl.value = '';
+                if (typeof window.loadCartDraft === 'function') window.loadCartDraft();
+            }
+        }
+    }
     let total = raw > 0 ? Math.max(0, raw - disc + sc) : 0;
     document.getElementById('cart-raw').innerText = raw;
     if (appliedPromo) {

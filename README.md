@@ -27,7 +27,7 @@
 
 | Главная: акция сверху, сетка 2 в ряд | Карточка товара и чат | Корзина и адрес с кв. |
 | :---: | :---: | :---: |
-| ![Главная мобильная](docs/screenshots/01_mob_home.png?v=5) | ![Товар мобильная](docs/screenshots/02_mob_product_chat.png) | ![Корзина мобильная](docs/screenshots/03_mob_cart.png) |
+| ![Главная мобильная](docs/screenshots/01_mob_home.png?v=6) | ![Товар мобильная](docs/screenshots/02_mob_product_chat.png) | ![Корзина мобильная](docs/screenshots/03_mob_cart.png) |
 
 ---
 

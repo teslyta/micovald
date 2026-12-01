@@ -446,6 +446,39 @@ async def clear_test_data(request: Request):
     return RedirectResponse("/owner?tab=sec&msg=1", 303)
 
 
+
+@app.post("/api/spellcheck")
+async def api_spellcheck(request: Request, text: str = Form("")):
+    import urllib.request, urllib.parse
+    clean_t = re.sub(r"<[^>]+>", " ", text or "").strip()
+    if not clean_t:
+        return {"ok": True, "errors": []}
+    errors = []
+    # 1. Попытка полноценной морфологической проверки через Яндекс.Спеллер API
+    try:
+        data = urllib.parse.urlencode({"text": clean_t[:4000], "lang": "ru,en", "options": 518}).encode("utf-8")
+        req = urllib.request.Request("https://yandex.net", data=data, method="POST")
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+            for item in res:
+                w = item.get("word", "")
+                sugs = item.get("s", [])[:3]
+                if w and w.upper() not in {"MICOVALD", "МИКОВАЛЬД", "КУДИР", "ФНС", "СДЭК", "ЮKASSA", "WCAG", "ARIA"}:
+                    errors.append({"word": w, "suggestions": sugs})
+            return {"ok": len(errors) == 0, "source": "yandex_speller", "errors": errors}
+    except Exception:
+        pass
+    # 2. Резервный офлайн-анализатор (если нет доступа в сеть): ловит повторы букв, смешение кириллицы/латиницы в одном слове, орфограммы жи-ши/ча-ща/чу-щу
+    for w in re.findall(r"[А-Яа-яЁёA-Za-z-]{3,}", clean_t):
+        wl = w.lower()
+        if re.search(r"[а-яё]", wl) and re.search(r"[a-z]", wl):
+            errors.append({"word": w, "suggestions": ["Смешение кириллицы и латиницы в слове"]})
+        elif re.search(r"(.)\1{2,}", wl):
+            errors.append({"word": w, "suggestions": [re.sub(r"(.)\1{2,}", r"\1\1", w)]})
+        elif re.search(r"(жы|шы|чя|щя|чю|щю)", wl):
+            errors.append({"word": w, "suggestions": ["Проверьте правописание жи-ши / ча-ща / чу-щу"]})
+    return {"ok": len(errors) == 0, "source": "offline_rules", "errors": errors}
+
 @app.get("/api/check-zip")
 async def api_check_zip(z: str = "", country: str = ""):
     zc = re.sub(r"\s+", "", z.strip().upper())

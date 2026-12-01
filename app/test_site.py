@@ -161,3 +161,11 @@ _rowner = _c.get("/owner", follow_redirects=False)
 assert _rowner.status_code == 303, "AT-27 failed: /owner must redirect unauthenticated users"
 
 print("AT_21_TO_27_TYPICAL_WEB_ERRORS_AUDIT_OK")
+# AT-28..AT-29: Морфологическая проверка орфографии текстов администратора (/api/spellcheck) и фильтр 109-ФЗ
+_sp_bad = _c.post("/api/spellcheck", data={"text": "Почвенный субстрад для рассады ссмешение латиницы aбв"}).json()
+assert _sp_bad["ok"] is False and len(_sp_bad["errors"]) >= 1, "AT-28 failed: spellchecker missed arbitrary typos"
+_sp_ok = _c.post("/api/spellcheck", data={"text": "Почвенный биосубстрат для овощных культур"}).json()
+assert _sp_ok["ok"] is True, "AT-28 failed: spellchecker flagged valid Russian text"
+assert "удобрение" in check_stop_words("Лучшее удобрение") and "пестицид" in check_stop_words("Пестицид"), "AT-29 failed: 109-FZ filter missed prohibited words"
+assert "adm-spell-bar" in open("/app/templates/owner.html", encoding="utf-8").read(), "AT-29 failed: admin spellcheck UI missing"
+print("AT_28_TO_29_FULL_SPELLCHECKER_AND_109FZ_OK")

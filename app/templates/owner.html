@@ -238,4 +238,41 @@ function editLec(topic, id, title, text) {
     }
 })();
 </script>
+
+<div id="adm-spell-bar" style="display:none; position:fixed; bottom:16px; right:16px; max-width:380px; background:#FFFBEB; border:1px solid #F59E0B; border-radius:10px; padding:12px 14px; box-shadow:0 8px 24px rgba(0,0,0,0.16); z-index:999; font-size:13px; color:#78350F;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <b>📝 Проверка орфографии текста:</b>
+    <button type="button" onclick="this.parentElement.parentElement.style.display='none'" style="background:none; border:none; cursor:pointer; font-weight:bold;">✕</button>
+  </div>
+  <div id="adm-spell-list"></div>
+</div>
+<script>
+(function(){
+  let _st = null;
+  document.addEventListener('input', function(e){
+    if (!e.target || (e.target.tagName !== 'TEXTAREA' && e.target.type !== 'text')) return;
+    let val = (e.target.value || '').trim();
+    if (val.length < 6) return;
+    clearTimeout(_st);
+    _st = setTimeout(async () => {
+      try {
+        let fd = new FormData(); fd.append('text', val);
+        let r = await fetch('/api/spellcheck', {method: 'POST', body: fd});
+        let d = await r.json();
+        let bar = document.getElementById('adm-spell-bar');
+        let lst = document.getElementById('adm-spell-list');
+        if (bar && lst) {
+          if (d.errors && d.errors.length > 0) {
+            lst.innerHTML = d.errors.map(x => `<div>• <b>${x.word}</b> → <i>${(x.suggestions||[]).join(', ') || 'проверьте слово'}</i></div>`).join('');
+            bar.style.display = 'block';
+          } else {
+            bar.style.display = 'none';
+          }
+        }
+      } catch(err) {}
+    }, 650);
+  }, true);
+})();
+</script>
+
 {% endblock %}

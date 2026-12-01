@@ -63,17 +63,38 @@ def run_security_tests():
     assert "httponly=True" in main_txt and "samesite=" in main_txt, "SEC-07 FAIL: HttpOnly/SameSite cookie flags missing"
 
 
+
     # SEC-08: Защита от современных угроз 2025-2026 (Supply Chain / Magecart, AiTM UA-binding, CSV Formula Injection)
     from main import safe_csv_cell
     assert safe_csv_cell("=HYPERLINK(\"http://evil.com\")").startswith("'"), "SEC-08 FAIL: CSV Formula Injection not neutralized"
+    assert safe_csv_cell("+cmd|' /C calc'!A0").startswith("'"), "SEC-08 FAIL: Plus formula injection not neutralized"
+    assert safe_csv_cell("@SUM(1+1)").startswith("'"), "SEC-08 FAIL: At-sign formula injection not neutralized"
     base_tpl = open("/app/templates/base.html", encoding="utf-8").read()
     assert "cdn.jsdelivr.net" not in base_tpl and "unpkg.com" not in base_tpl, "SEC-08 FAIL: External CDN script risk (Supply Chain)"
     from security import verify_session
     tok_ua = sign_session("admin", "Mozilla/5.0 (TrustedDevice)")
     assert verify_session(tok_ua, "Mozilla/5.0 (AttackerAiTMProxy)") == "", "SEC-08 FAIL: Session token not bound to User-Agent (AiTM risk)"
 
-    print("✅ SECURITY AUDIT PASSED (OWASP Top 10: SEC-01 .. SEC-06)!")
+    # SEC-09: Защита от загрузки вредоносных файлов (Unrestricted File Upload / SVG XSS)
+    admin_ua = "Mozilla/5.0 (AdminTest)"
+    adm_tok = sign_session("admin", admin_ua)
+    r_svg = client.post(
+        "/owner/product-save",
+        cookies={"user": adm_tok},
+        headers={"User-Agent": admin_ua},
+        data={"pid": "0", "name": "Test SVG", "desc": "Desc", "price": "100", "stock": "1", "cat": "substrates"},
+        files={"photo": ("evil.svg", b"<svg onload=alert(1)></svg>", "image/svg+xml")},
+        follow_redirects=False
+    )
+    assert not any(p.suffix.lower() == ".svg" for p in __import__("pathlib").Path("/app/media/products").glob("*")), "SEC-09 FAIL: Malicious SVG file saved to /media/products"
 
+    # SEC-10: Защита от Open Redirect и SSRF через параметры API
+    r_redir = client.get("/login?next=https://example.com", follow_redirects=False)
+    assert "://example.com" not in r_redir.headers.get("location", ""), "SEC-10 FAIL: Open Redirect detected"
+    r_ssrf = client.get("/api/check-zip", params={"z": "http://169.254.169"})
+    assert r_ssrf.status_code == 200 and r_ssrf.json().get("valid") is False, "SEC-10 FAIL: SSRF payload not rejected by zip validator"
+
+    print("✅ SECURITY AUDIT PASSED (OWASP Top 10 & 2025-2026 Threats: SEC-01 .. SEC-10)!")
 def run_load_tests(total_requests=200, concurrency=20):
     endpoints = ["/", "/product/1", "/api/check-zip?z=195112", "/api/addr-suggest?z=195112&q=Заневский"]
     latencies = []

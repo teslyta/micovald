@@ -191,3 +191,15 @@ assert "err=gibberish" in _c.post("/product/1/review", data={"author": "цуцу
 assert "err=109fz" in _c.post("/product/1/review", data={"author": "Иван Петров", "rating": "5", "text": "Отличное удобрение для сада"}, follow_redirects=False).headers.get("location", ""), "AT-34 109fz failed"
 assert "#reviews" in _c.get("/").text and "★★★★★" in _c.get("/").text, "AT-33 failed: catalog star ratings missing"
 print("AT_33_TO_34_AMAZON_REVIEWS_OK")
+
+# AT-35: Сквозной тест успешной публикации отзыва покупателя, отображения на странице товара и удаления админом
+_r_pub = _c.post("/product/1/review", data={"author": "Ольга Тест", "rating": "5", "text": "Отличный биосубстрат, рассада взошла дружно и крепко."}, follow_redirects=False)
+assert _r_pub.status_code == 303 and "rev_ok=1" in _r_pub.headers.get("location", ""), f"AT-35 failed: publish returned {_r_pub.status_code}"
+_rp_after = _c.get("/product/1").text
+assert "Ольга Тест" in _rp_after and "рассада взошла дружно" in _rp_after, "AT-35 failed: published review not shown on page"
+_revs_all = json.loads(pathlib.Path("/app/data/reviews.json").read_text(encoding="utf-8"))
+_test_rev = [x for x in _revs_all if x.get("author") == "Ольга Тест"][-1]
+_adm_ua_r = "Mozilla/5.0 (AdminRev)"
+_c.post(f"/owner/review/delete/{_test_rev['id']}", cookies={"user": sign_session("admin", _adm_ua_r)}, headers={"User-Agent": _adm_ua_r}, data={"pid": "1"})
+assert "Ольга Тест" not in _c.get("/product/1").text, "AT-35 failed: admin delete review failed"
+print("AT_35_REVIEW_PUBLISH_AND_ADMIN_DELETE_OK")

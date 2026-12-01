@@ -122,7 +122,7 @@ assert _c.get("/api/check-zip?z=123456").json().get("valid") is False, "AT-17 fa
 print("AT_17_NEW_CART_GEO_AND_LAYOUT_OK")
 
 # AT-18..AT-20: Краевые проверки (XSS в чате, граничные длины поиска, целостность шаблонов)
-_r_xss_chat = _c.post("/chat/send", data={"msg": "<img src=x onerror=alert(1)>", "name": "<b>Test</b>"}, follow_redirects=False)
+_r_xss_chat = _c.post("/chat/send", data={"text": "<img src=x onerror=alert(1)>"}, follow_redirects=False)
 assert _r_xss_chat.status_code in (200, 303), "AT-18 failed: chat endpoint error on HTML input"
 _r_long_q = _c.get("/", params={"q": "Миковальд " * 40})
 assert _r_long_q.status_code == 200, "AT-19 failed: server error on very long search query"

@@ -109,3 +109,14 @@ assert 'id="country-in"' in _c.get("/cart").text, "Country select missing in car
 print("COUNTRY_AUTO_DETECT_AND_SELECT_OK")
 
 assert _c.get("/api/check-zip?z=162001").json().get("country") == "Россия", "162001 must be Russia"
+
+# AT-17: Проверка обновлённой корзины (выбор страны, автоподстановка по индексу, полноширинное поле адреса, фиктивные и зарубежные индексы)
+_rcart_full = _c.get("/cart").text
+for _opt in ["Россия", "Беларусь", "Казахстан", "Кыргызстан", "Армения", "Другая страна (Мир)"]:
+    assert _opt in _rcart_full, f"AT-17 failed: country option {_opt} missing"
+assert 'id="addr-in"' in _rcart_full and 'width:100%' in _rcart_full, "AT-17 failed: full-width address input missing"
+assert _c.get("/api/check-zip?z=050000").json().get("country") == "Казахстан", "AT-17 failed: KZ zip check"
+assert _c.get("/api/check-zip?z=720000").json().get("country") == "Кыргызстан", "AT-17 failed: KG zip check"
+assert _c.get("/api/check-zip?z=000000").json().get("valid") is False, "AT-17 failed: fake 000000 zip accepted"
+assert _c.get("/api/check-zip?z=123456").json().get("valid") is False, "AT-17 failed: fake 123456 zip accepted"
+print("AT_17_NEW_CART_GEO_AND_LAYOUT_OK")

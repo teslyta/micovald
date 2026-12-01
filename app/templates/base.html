@@ -314,5 +314,51 @@ window.addEventListener('pageshow', () => { updCount(); syncCartBtns(); syncFavs
 updCount(); syncCartBtns(); syncFavs();
 </script>
 <script src="/media/app.js?v=32"></script>
+
+<div id="ru-gibberish-alert" style="display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#FEF2F2; border:1px solid #DC2626; color:#991B1B; padding:12px 18px; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.16); z-index:9999; font-size:14px; font-weight:600; max-width:92vw; text-align:center;">
+  ⚠ Пожалуйста, введите осмысленный текст на русском языке (обнаружен случайный набор букв с клавиатуры).
+</div>
+<script>
+(function(){
+  const msgRu = "⚠ Пожалуйста, введите осмысленный текст (обнаружен случайный набор символов с клавиатуры).";
+  if (new URLSearchParams(location.search).get('err') === 'gibberish') {
+    let b = document.getElementById('ru-gibberish-alert');
+    if (b) { b.style.display = 'block'; setTimeout(() => b.style.display = 'none', 6000); }
+  }
+  function checkGibRu(val) {
+    let letters = (val || '').match(/[А-Яа-яЁёA-Za-z]/g) || [];
+    if (letters.length < 4) return "";
+    let low = letters.join('').toLowerCase();
+    if (/(йцукен|цукенг|фывапр|ывапро|ячсмит|qwerty|asdfgh|zxcvbn)/.test(low)) return msgRu;
+    if (/(.)\1{2,}/.test(low) || /(.{2,3})\1{2,}/.test(low)) return msgRu;
+    let vowels = (low.match(/[аеёиоуыэюяaeiouy]/g) || []).length;
+    if (low.length >= 6 && (vowels / low.length < 0.16 || vowels / low.length > 0.78)) return msgRu;
+    if (low.length >= 10 && (new Set(low).size / low.length) < 0.28) return msgRu;
+    return "";
+  }
+  document.addEventListener('input', function(e) {
+    let el = e.target;
+    if (!el || (el.tagName !== 'TEXTAREA' && el.type !== 'text')) return;
+    if (['q', 'zip_code', 'address', 'phone'].includes(el.name) || ['zip-in', 'addr-in', 'phone-in'].includes(el.id)) return;
+    let err = checkGibRu(el.value);
+    let hint = el.nextElementSibling && el.nextElementSibling.classList?.contains('gib-hint-ru') ? el.nextElementSibling : null;
+    if (!hint) {
+      hint = document.createElement('small');
+      hint.className = 'gib-hint-ru';
+      hint.style.cssText = 'color:#DC2626; display:none; font-size:12px; margin-top:3px;';
+      el.insertAdjacentElement('afterend', hint);
+    }
+    if (err) {
+      el.style.borderColor = '#DC2626';
+      hint.innerText = err;
+      hint.style.display = 'block';
+    } else {
+      if (el.style.borderColor === 'rgb(220, 38, 38)') el.style.borderColor = '#ccc';
+      hint.style.display = 'none';
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>

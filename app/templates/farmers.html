@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="card" style="max-width:740px; margin:20px auto; padding:24px;">
-    {% if request.query_params.get('err') %}<div style="background:#FEE2E2; color:#991B1B; padding:12px; border-radius:6px; margin-bottom:16px; font-weight:600;">⚠ {{ request.query_params.get('err') }}</div>{% endif %}
+    {% if request.query_params.get('err') %}<div style="background:#FEE2E2; color:#991B1B; padding:12px; border-radius:6px; margin-bottom:16px; font-weight:600;">⚠ {{ 'Пожалуйста, введите осмысленный текст (обнаружен случайный набор символов)' if request.query_params.get('err') == 'gibberish' else request.query_params.get('err') }}</div>{% endif %}
     {% if sent %}<div style="background:#D1FAE5; color:#065F46; padding:12px; border-radius:6px; margin-bottom:16px;"><b>✓ Ваша заявка отправлена!</b> Мы ответим в течение рабочего дня.</div>{% endif %}
 
     <h1 style="color:#133829; margin-bottom:10px;">Решения для фермеров и сельхозпредприятий</h1>

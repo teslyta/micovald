@@ -1,3 +1,4 @@
+import pathlib
 import urllib.parse
 import uuid
 from chat import add_chat_msg, get_user_chat, count_unread_for_user, count_unread_for_admin, load_chats, mark_admin_read, delete_chat
@@ -607,7 +608,7 @@ async def add_product_review(request: Request, pid: int, author: str = Form(...)
     orders = load_json("orders.json", [])
     verified = bool(u and any(o.get("email") == u or o.get("user") == u for o in orders))
     all_revs = load_reviews()
-    new_id = max([int(r.get("id", 0)) for r in all_revs] +) + 1
+    new_id = max((int(r.get("id", 0)) for r in all_revs), default=0) + 1
     all_revs.append({"id": new_id, "pid": int(pid), "author": a_clean, "rating": max(1, min(5, int(rating))), "text": t_clean, "date": datetime.now().strftime("%d.%m.%Y"), "verified": verified})
     pathlib.Path("data/reviews.json").write_text(json.dumps(all_revs, ensure_ascii=False, indent=2), encoding="utf-8")
     return RedirectResponse(f"/product/{pid}?rev_ok=1#reviews", 303)

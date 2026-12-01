@@ -12,23 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Prepare /app environment & install dependencies
+      - name: Build Docker image & run E2E Autotests
         run: |
           mkdir -p data media/products
           cp -n integrations.example.txt integrations.txt || true
-          sudo ln -sfn "$PWD" /app
-          python -m pip install --upgrade pip
-          pip install fastapi uvicorn jinja2 python-multipart httpx itsdangerous passlib bcrypt
-
-      - name: Run E2E & Security Autotests (app/test_site.py)
-        env:
-          PYTHONPATH: /app/app
-        run: |
-          python3 /app/app/test_site.py
+          docker build -t micovald-ci .
+          docker run --rm -v "$PWD/data:/app/data" micovald-ci python3 /app/test_site.py

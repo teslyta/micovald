@@ -81,3 +81,5 @@ _base_html = open("/app/templates/base.html", encoding="utf-8").read()
 assert "cart-count" in _base_html and "updCount" in _js and "ozon-qty-bar" in _js, "Dynamic cart counter logic missing"
 assert "hdr-fav-count" in _base_html and "syncFavs" in _base_html and "#DC2626" in _base_html, "Favorites heart & counter logic missing"
 print("EXTENDED_UI_AND_LINK_CHECKS_OK")
+
+assert "mico_order_draft_v2" in open("/app/templates/cart.html", encoding="utf-8").read(), "Cart draft script missing"

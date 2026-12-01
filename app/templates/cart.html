@@ -168,4 +168,35 @@ function prepOrder() {
 sync();
 window.addEventListener("pageshow", function(){ items = JSON.parse(localStorage.getItem("mico_cart_final") || "[]").filter(x => x && x.name && x.price); sync(); });
 </script>
+
+<script>
+(function() {
+    const DK = 'mico_order_draft_v2';
+    const IDS = ['fio-in', 'phone-in', 'email-in', 'zip-in', 'addr-in', 'ship-type'];
+    window.saveCartDraft = function() {
+        let d = {};
+        IDS.forEach(id => { let el = document.getElementById(id); if (el) d[id] = el.value; });
+        try { localStorage.setItem(DK, JSON.stringify(d)); } catch(e) {}
+    };
+    window.loadCartDraft = function() {
+        let sp = new URLSearchParams(location.search);
+        if (sp.get('ok') === '1' || sp.get('paid') === '1') { localStorage.removeItem(DK); return; }
+        try {
+            let d = JSON.parse(localStorage.getItem(DK) || '{}');
+            IDS.forEach(id => {
+                let el = document.getElementById(id);
+                if (el && d[id] && !el.value) el.value = d[id];
+            });
+            if (typeof checkAll === 'function') checkAll();
+            if (typeof sync === 'function') sync();
+        } catch(e) {}
+    };
+    document.addEventListener('input', function(e) { if (e.target && IDS.includes(e.target.id)) window.saveCartDraft(); }, true);
+    document.addEventListener('change', function(e) { if (e.target && IDS.includes(e.target.id)) window.saveCartDraft(); }, true);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.loadCartDraft);
+    else window.loadCartDraft();
+    setTimeout(window.loadCartDraft, 120);
+})();
+</script>
+
 {% endblock %}

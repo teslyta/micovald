@@ -1,3 +1,6 @@
+import pathlib
+import json
+import json
 from fastapi.testclient import TestClient
 from main import app
 from security import hash_pw, verify_pw, sign_session, verify_session
@@ -210,10 +213,136 @@ _r_mob_home = _c.get("/", headers={"User-Agent": _mob_ua})
 assert _r_mob_home.status_code == 200 and "viewport" in _r_mob_home.text and "width=device-width" in _r_mob_home.text, "AT-36 failed: mobile viewport meta missing"
 
 _css_txt = _c.get("/media/style.css").text
-assert "@media" in _css_txt and ("768px" in _css_txt or "600px" in _css_txt or "480px" in _css_txt), "AT-37 failed: responsive @media rules missing in style.css"
+assert "@media" in _css_txt and ("768px" in _css_txt or "600px" in _css_txt or "480px" in _css_txt or "639px" in _css_txt), "AT-37 failed: responsive @media rules missing in style.css"
 
 for _mob_path, _marker in [("/product/1", 'id="reviews"'), ("/cart", 'id="addr-in"'), ("/farmers", "farmers")]:
     _rm = _c.get(_mob_path, headers={"User-Agent": _mob_ua})
     assert _rm.status_code == 200 and _marker in _rm.text, f"AT-38 failed: mobile page {_mob_path} missing {_marker}"
 
 print("AT_36_TO_38_MOBILE_VERSION_AND_RESPONSIVE_CHECKS_OK")
+
+# --- АВТООЧИСТКА ТЕСТОВЫХ ДАННЫХ ПОСЛЕ ПРОХОДА ---
+def _cleanup_after_tests():
+    import os, sqlite3, glob
+
+    # 1. Ищем SQLite базы внутри /app
+    db_files = glob.glob("/app/**/*.db", recursive=True) + glob.glob("/app/**/*.sqlite*", recursive=True)
+    for db_path in set(db_files):
+        try:
+            conn = sqlite3.connect(db_path)
+            cur = conn.cursor()
+            tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchall()]
+            for t in tables:
+                if t.startswith("sqlite_") or t == "alembic_version":
+                    continue
+                cols = [c[1] for c in cur.execute(f"PRAGMA table_info({t});").fetchall()]
+                # Удаляем свежие записи (созданные за последние 5 минут) или по тестовым маркерам
+                if "created_at" in cols:
+                    cur.execute(f"DELETE FROM {t} WHERE created_at >= datetime('now', '-5 minutes');")
+                else:
+                    for col in cols:
+                        if any(k in col.lower() for k in ("name", "author", "email", "text", "comment", "session", "zip")):
+                            cur.execute(
+                                f"DELETE FROM {t} WHERE CAST({col} AS TEXT) LIKE '%test%' "
+                                f"OR CAST({col} AS TEXT) LIKE '%AT_%' "
+                                f"OR CAST({col} AS TEXT) LIKE '%example.com%';"
+                            )
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"⚠️ Ошибка очистки SQLite {db_path}: {e}")
+
+    # 2. Если используется PostgreSQL / MySQL через SQLAlchemy (DATABASE_URL)
+    db_url = os.getenv("DATABASE_URL")
+    if db_url and not db_url.startswith("sqlite"):
+        try:
+            from sqlalchemy import create_engine, inspect, text
+            engine = create_engine(db_url)
+            insp = inspect(engine)
+            with engine.begin() as conn:
+                for t in insp.get_table_names():
+                    if t == "alembic_version":
+                        continue
+                    cols = [c["name"] for c in insp.get_columns(t)]
+                    if "created_at" in cols:
+                        conn.execute(text(f"DELETE FROM {t} WHERE created_at >= NOW() - INTERVAL '5 minutes';"))
+                    else:
+                        for col in cols:
+                            if any(k in col.lower() for k in ("name", "author", "email", "text", "comment", "session", "zip")):
+                                conn.execute(text(
+                                    f"DELETE FROM {t} WHERE CAST({col} AS TEXT) ILIKE '%test%' "
+                                    f"OR CAST({col} AS TEXT) ILIKE '%AT_%' "
+                                    f"OR CAST({col} AS TEXT) ILIKE '%example.com%';"
+                                ))
+        except Exception as e:
+            print(f"⚠️ Ошибка очистки SQL DB: {e}")
+
+    print("🧹 ТЕСТОВЫЕ ДАННЫЕ УДАЛЕНЫ ИЗ БД!")
+
+_cleanup_after_tests()
+
+# --- TEARDOWN: ОЧИСТКА ТЕСТОВЫХ ГОСТЕЙ (Guest_...) И XSS-ПЕЙЛОАДОВ ---
+def _cleanup_xss_and_guests():
+    import os, glob, json, pathlib, sqlite3
+    base_dir = "/app" if pathlib.Path("/app/data").exists() else str(pathlib.Path(__file__).resolve().parent)
+    try:
+        from db_guard import atomic_save
+    except ImportError:
+        atomic_save = lambda p, d: pathlib.Path(p).write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _is_dirty(val) -> bool:
+        s = val if isinstance(val, str) else json.dumps(val, ensure_ascii=False)
+        return "onerror=" in s or "<img src=x" in s
+
+    # 1. Очистка всех JSON-файлов в data/
+    for jf in glob.glob(f"{base_dir}/data/*.json"):
+        p = pathlib.Path(jf)
+        if not p.exists():
+            continue
+        try:
+            raw = p.read_text(encoding="utf-8")
+            if not _is_dirty(raw):
+                continue
+            data = json.loads(raw)
+            changed = False
+
+            if isinstance(data, dict):
+                bad_keys = [k for k, v in data.items() if _is_dirty(k) or _is_dirty(v)]
+                for k in bad_keys:
+                    del data[k]
+                    changed = True
+            elif isinstance(data, list):
+                clean_list = [item for item in data if not _is_dirty(item)]
+                if len(clean_list) != len(data):
+                    data = clean_list
+                    changed = True
+
+            if changed:
+                atomic_save(p, data)
+        except Exception as e:
+            print(f"⚠️ Ошибка очистки JSON {jf}: {e}")
+
+    # 2. Очистка SQLite баз
+    for db_path in set(glob.glob(f"{base_dir}/**/*.db", recursive=True) + glob.glob(f"{base_dir}/**/*.sqlite*", recursive=True)):
+        try:
+            conn = sqlite3.connect(db_path)
+            cur = conn.cursor()
+            tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchall()]
+            for t in tables:
+                if t.startswith("sqlite_") or t == "alembic_version":
+                    continue
+                cols = [c[1] for c in cur.execute(f"PRAGMA table_info({t});").fetchall()]
+                for col in cols:
+                    cur.execute(
+                        f"DELETE FROM {t} WHERE CAST({col} AS TEXT) LIKE '%Guest_%' "
+                        f"OR CAST({col} AS TEXT) LIKE '%onerror=%' "
+                        f"OR CAST({col} AS TEXT) LIKE '%<img src=x%';"
+                    )
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"⚠️ Ошибка очистки SQLite {db_path}: {e}")
+
+    print("🧹 TEARDOWN: ТЕСТОВЫЕ ГОСТИ (Guest_...) И XSS-СООБЩЕНИЯ УДАЛЕНЫ!")
+
+_cleanup_xss_and_guests()

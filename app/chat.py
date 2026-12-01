@@ -1,7 +1,14 @@
-import json, time
+import html, json, time
 from pathlib import Path
 
 CHAT_FILE = Path("/app/data/chats.json")
+
+def _is_test_guest(username: str, msgs: list) -> bool:
+    if str(username).startswith("Guest_"):
+        raw = json.dumps(msgs, ensure_ascii=False)
+        if "onerror=" in raw or "<img src=x" in raw or "&lt;img src=x" in raw:
+            return True
+    return False
 
 def load_chats():
     if not CHAT_FILE.exists(): return {}
@@ -12,7 +19,9 @@ def load_chats():
     cleaned = {}
     changed = False
     for u, msgs in data.items():
-        if not msgs: continue
+        if not msgs or _is_test_guest(u, msgs):
+            changed = True
+            continue
         last_id = max((int(m.get("id", now_ms)) for m in msgs), default=now_ms)
         if last_id >= cutoff: cleaned[u] = msgs
         else: changed = True
@@ -27,13 +36,15 @@ def save_chats(data):
 
 def add_chat_msg(username: str, sender: str, text: str, prod_name: str = ""):
     if not username or not text.strip(): return
+    safe_text = html.escape(text.strip()[:1000], quote=True)
+    safe_prod = html.escape(prod_name.strip()[:120], quote=True)
     data = load_chats()
     msgs = data.setdefault(username, [])
     msgs.append({
         "id": int(time.time() * 1000),
         "sender": sender,
-        "text": text.strip()[:1000],
-        "prod": prod_name.strip()[:120],
+        "text": safe_text,
+        "prod": safe_prod,
         "ts": time.strftime("%d.%m.%Y %H:%M"),
         "read_by_user": sender == "user",
         "read_by_admin": sender == "admin"

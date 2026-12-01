@@ -214,7 +214,7 @@
 <script>
 
 function editLec(topic, id, title, text) {
-    let f = document.querySelector('#t-enc form[action="/owner/lecture-save"]');
+    let f = document.querySelector('#t-enc form[action="/owner/lecture"]');
     if (!f) return;
     let sel = f.querySelector('select[name="topic"]');
     if (sel) sel.value = topic;

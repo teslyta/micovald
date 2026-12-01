@@ -185,7 +185,7 @@ async def acc_p(request: Request, msg: str = ""):
 
 @app.post("/account/profile")
 async def save_prof(request: Request, fio: str = Form(""), email: str = Form(...), phone: str = Form("")):
-    if is_gibberish_text(name, min_letters=3):
+    if fio.strip() and is_gibberish_text(fio, min_letters=3):
         return RedirectResponse("/account?err=gibberish", 303)
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
     if not u: return RedirectResponse("/login", 303)
@@ -215,7 +215,7 @@ async def do_login(request: Request, login: str = Form(...), password: str = For
 
 @app.post("/register")
 async def do_reg(request: Request, login: str = Form(...), email: str = Form(...), password: str = Form(...)):
-    if is_gibberish_text(name, min_letters=3):
+    if is_gibberish_text(login, min_letters=3):
         return RedirectResponse("/register?err=gibberish", 303)
     users = load_users(); l = login.strip()
     if l in users or "@" not in email: return RedirectResponse("/register?err=1", 303)
@@ -606,7 +606,7 @@ async def add_product_review(request: Request, pid: int, author: str = Form(...)
         return RedirectResponse(f"/product/{pid}?err=gibberish#reviews", 303)
     if check_stop_words(t_clean):
         return RedirectResponse(f"/product/{pid}?err=109fz#reviews", 303)
-    u = get_user(request)
+    u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
     op = pathlib.Path("data/orders.json")
     try:
         orders = json.loads(op.read_text(encoding="utf-8")) if op.exists() else []
@@ -621,7 +621,7 @@ async def add_product_review(request: Request, pid: int, author: str = Form(...)
 
 @app.post("/owner/review/delete/{rid}")
 async def delete_product_review(request: Request, rid: int, pid: int = Form(1)):
-    if not is_admin_user(get_user(request)):
+    if not is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))):
         return RedirectResponse("/login", 303)
     all_revs = [r for r in load_reviews() if int(r.get("id", 0)) != int(rid)]
     pathlib.Path("data/reviews.json").write_text(json.dumps(all_revs, ensure_ascii=False, indent=2), encoding="utf-8")

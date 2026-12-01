@@ -105,3 +105,8 @@ header { background: linear-gradient(135deg, #0E2B20 0%, #184734 100%); color: #
     .nav-links a { padding: 4px 5px !important; font-size: 12px !important; }
     .amz-acc { padding: 3px 5px !important; }
 }
+
+@media (max-width: 768px) {
+  body { overflow-x: hidden; }
+  img, video, iframe { max-width: 100%; height: auto; }
+}

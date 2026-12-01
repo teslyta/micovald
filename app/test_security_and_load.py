@@ -149,3 +149,25 @@ def run_load_tests(total_requests=200, concurrency=20):
 if __name__ == "__main__":
     run_security_tests()
     run_load_tests()
+
+
+# --- TEARDOWN: Очистка тестовых гостей (Guest_...) и XSS-сообщений ---
+def _cleanup_xss_and_guests():
+    import json, pathlib
+    cf = pathlib.Path("/app/data/chats.json")
+    if cf.exists():
+        try:
+            data = json.loads(cf.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                cleaned = {
+                    k: v for k, v in data.items()
+                    if "onerror=" not in json.dumps(v, ensure_ascii=False)
+                    and "<img src=x" not in json.dumps(v, ensure_ascii=False)
+                }
+                if len(cleaned) != len(data):
+                    cf.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception as e:
+            print(f"⚠️ Teardown chats.json error: {e}")
+    print("🧹 TEARDOWN: Тестовые гости Guest_... и XSS-пейлоады удалены!")
+
+_cleanup_xss_and_guests()

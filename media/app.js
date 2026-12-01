@@ -1,3 +1,13 @@
+window.escapeHtml = window.escapeHtml || function(s) {
+    if (s === null || s === undefined) return '';
+    return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+};
+
 (function() {
     function getCleanCart() {
         try {
@@ -217,7 +227,7 @@
         let discLine = document.getElementById('disc-line');
         if (discLine) {
             if (appliedPromo) {
-                discLine.innerHTML = `<span style="color:#DC2626; font-weight:700;">Скидка по акции «${promoTitle}»: ${promoPct}%</span>${isAuth ? ' <span style="color:#6B7280; font-size:12px;">(вместо базовой 5% для зарегистрированных)</span>' : ''}: <b style="color:#DC2626;">−${disc} ₽</b>`;
+                discLine.innerHTML = `<span style="color:#DC2626; font-weight:700;">Скидка по акции «${escapeHtml(promoTitle)}»: ${promoPct}%</span>${isAuth ? ' <span style="color:#6B7280; font-size:12px;">(вместо базовой 5% для зарегистрированных)</span>' : ''}: <b style="color:#DC2626;">−${disc} ₽</b>`;
             } else if (isAuth) {
                 discLine.innerHTML = `Скидка 5% (зарегистрированный пользователь): <b>−${disc} ₽</b>`;
             } else {
@@ -249,7 +259,7 @@
             let data = await r.json();
             let items = data.items || [];
             if (!items.length) { box.style.display = 'none'; return; }
-            box.innerHTML = items.map(it => `<div class="addr-opt" data-addr="${it.addr.replace(/"/g, '&quot;')}" data-zip="${it.zip || ''}" style="padding:8px 12px; font-size:13px; cursor:pointer; border-bottom:1px solid #F3F4F6; color:#133829;">📍 ${it.addr}${it.zip ? ' <span style="color:#6B7280; font-size:11px;">(' + it.zip + ')</span>' : ''}</div>`).join('');
+            box.innerHTML = items.map(it => `<div class="addr-opt" data-addr="${it.addr.replace(/"/g, '&quot;')}" data-zip="${it.zip || ''}" style="padding:8px 12px; font-size:13px; cursor:pointer; border-bottom:1px solid #F3F4F6; color:#133829;">📍 ${escapeHtml(it.addr)}${it.zip ? ' <span style="color:#6B7280; font-size:11px;">(' + escapeHtml(it.zip) + ')</span>' : ''}</div>`).join('');
             box.style.display = 'block';
             let aIn = document.getElementById('addr-in');
             if (aIn && !aIn.value.trim() && items.addr) {

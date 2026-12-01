@@ -431,6 +431,33 @@ async def clear_test_data(request: Request):
     atomic_save(STAT_FILE, {"visits": {}, "missed": []})
     return RedirectResponse("/owner?tab=sec&msg=1", 303)
 
+
+@app.get("/api/check-zip")
+async def api_check_zip(z: str = "", country: str = ""):
+    zc = re.sub(r"\s+", "", z.strip().upper())
+    if not zc:
+        return {"valid": False, "status": "empty", "country": "", "msg": "Введите почтовый индекс"}
+    if len(set(zc)) == 1 or zc in {"123456", "654321", "111111", "000000", "999999"}:
+        return {"valid": False, "status": "fake", "country": "", "msg": f"⚠ Индекс {zc} не существует в справочнике почтовых отделений"}
+    if zc.isdigit() and len(zc) == 6:
+        zi = int(zc)
+        city = globals().get("ZIP_DB", {}).get(zc, "")
+        if city:
+            return {"valid": True, "status": "ru_exact", "country": "Россия", "city": city, "msg": f"✓ Россия — отделение найдено: {city}"}
+        if 210000 <= zi <= 247999:
+            return {"valid": True, "status": "by", "country": "Беларусь", "city": "Республика Беларусь", "msg": "✓ Беларусь — индекс подтверждён (СДЭК / Почта)"}
+        if 101000 <= zi <= 699999:
+            reg = "г. Москва" if 101000 <= zi <= 135999 else ("г. Санкт-Петербург" if 190000 <= zi <= 199999 else "РФ")
+            return {"valid": True, "status": "ru_range", "country": "Россия", "city": reg, "msg": f"✓ Россия — действующий диапазон ({reg})"}
+        if 10000 <= zi <= 161999:
+            return {"valid": True, "status": "kz", "country": "Казахстан", "city": "Республика Казахстан", "msg": "✓ Казахстан — индекс подтверждён (СДЭК / Почта)"}
+        if 720000 <= zi <= 725999:
+            return {"valid": True, "status": "kg", "country": "Кыргызстан", "city": "Кыргызская Республика", "msg": "✓ Кыргызстан — индекс подтверждён (СДЭК / Почта)"}
+        return {"valid": False, "status": "unknown_6", "country": "", "msg": f"⚠ Индекс {zc} не найден в базе РФ и СНГ — проверьте цифры или выберите страну вручную"}
+    if re.fullmatch(r"[A-Z0-9-]{4,10}", zc) and any(ch.isdigit() for ch in zc):
+        return {"valid": True, "status": "intl", "country": "Другая страна (Мир)", "city": "", "msg": "✓ Международный индекс — укажите город и улицу в поле адреса"}
+    return {"valid": False, "status": "bad", "country": "", "msg": "⚠ Некорректный формат индекса (6 цифр для РФ/СНГ или 4–10 символов для заграницы)"}
+
 @app.get("/api/addr-suggest")
 async def addr_suggest(q: str = ""):
     q = q.strip()

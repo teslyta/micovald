@@ -88,3 +88,22 @@ assert "mico_order_draft_v2" in open("/app/templates/cart.html", encoding="utf-8
 _rcart = _c.get("/cart").text
 assert "mico_order_draft_v2" in _rcart and "saveCartDraft" in _rcart and "loadCartDraft" in _rcart, "AT-15 failed: cart draft persistence missing"
 print("AT_15_CART_DRAFT_PERSISTENCE_OK")
+
+# AT-16: Проверка валидации почтовых индексов (РФ, фиктивный 111111, СНГ и международный формат)
+_zr_ok = _c.get("/api/check-zip?z=195112").json()
+assert _zr_ok["valid"] is True, "AT-16 failed: valid RU zip rejected"
+_zr_fake = _c.get("/api/check-zip?z=111111").json()
+assert _zr_fake["valid"] is False and _zr_fake["status"] == "fake", "AT-16 failed: fake zip 111111 accepted"
+_zr_intl = _c.get("/api/check-zip?z=SW1A-1AA").json()
+assert _zr_intl["valid"] is True and _zr_intl["status"] == "intl", "AT-16 failed: international zip rejected"
+print("AT_16_ZIP_VALIDATION_OK")
+
+# Проверка автоопределения страны по индексу (РФ, Беларусь, Мир) и поля country-in в корзине
+_zr_ru = _c.get("/api/check-zip?z=195112").json()
+assert _zr_ru.get("country") == "Россия", "Country auto-detect failed for RU"
+_zr_by = _c.get("/api/check-zip?z=220030").json()
+assert _zr_by.get("country") == "Беларусь", "Country auto-detect failed for BY"
+_zr_w = _c.get("/api/check-zip?z=SW1A-1AA").json()
+assert _zr_w.get("country") == "Другая страна (Мир)", "Country auto-detect failed for World"
+assert 'id="country-in"' in _c.get("/cart").text, "Country select missing in cart.html"
+print("COUNTRY_AUTO_DETECT_AND_SELECT_OK")

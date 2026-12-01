@@ -7,7 +7,7 @@
 
 - **Автор проекта и архитектор:** Сивкова Ольга
 - **AI-соавтор разработки:** Google AI (Gemini)
-- **Презентационный PDF-отчёт (все экраны ПК, мобильная версия и план по дням):** [Открыть MICOVALD_Showcase.pdf](report/MICOVALD_Showcase.pdf)
+- **Презентационный PDF-отчёт (все экраны ПК, мобильная версия и план по дням):** [Открыть MICOVALD_Showcase_2026-12-01.pdf (Актуальный релиз v1.1)](report/MICOVALD_Showcase_2026-12-01.pdf) | [Архивный отчёт v1.0](report/MICOVALD_Showcase.pdf)
 
 ---
 

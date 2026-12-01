@@ -120,3 +120,12 @@ assert _c.get("/api/check-zip?z=720000").json().get("country") == "Кыргыз�
 assert _c.get("/api/check-zip?z=000000").json().get("valid") is False, "AT-17 failed: fake 000000 zip accepted"
 assert _c.get("/api/check-zip?z=123456").json().get("valid") is False, "AT-17 failed: fake 123456 zip accepted"
 print("AT_17_NEW_CART_GEO_AND_LAYOUT_OK")
+
+# AT-18..AT-20: Краевые проверки (XSS в чате, граничные длины поиска, целостность шаблонов)
+_r_xss_chat = _c.post("/chat/send", data={"msg": "<img src=x onerror=alert(1)>", "name": "<b>Test</b>"}, follow_redirects=False)
+assert _r_xss_chat.status_code in (200, 303), "AT-18 failed: chat endpoint error on HTML input"
+_r_long_q = _c.get("/", params={"q": "Миковальд " * 40})
+assert _r_long_q.status_code == 200, "AT-19 failed: server error on very long search query"
+_r_empty_post = _c.post("/order/create", data={"fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "a@b.ru", "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1", "total": "100", "cart_json": "{broken_json"}, follow_redirects=False)
+assert _r_empty_post.status_code in (303, 400, 422), "AT-20 failed: malformed JSON caused 500 error"
+print("AT_18_TO_20_EDGE_CASES_OK")

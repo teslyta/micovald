@@ -250,7 +250,7 @@ async def create_order(request: Request, fio: str = Form(...), phone: str = Form
 
     try:
         _c_items = json.loads(cart_json or "[]")
-        if int(total) <= 0 or not isinstance(_c_items, list) or len(_c_items) == 0 or any(int(x.get("qty", 0)) <= 0 for x in _c_items):
+        if len(str(cart_json)) > 15000 or int(total) <= 0 or not isinstance(_c_items, list) or len(_c_items) == 0 or any(not isinstance(x, dict) or int(x.get("id", 0)) <= 0 or int(x.get("qty", 0)) <= 0 or int(x.get("qty", 0)) > 1000 for x in _c_items):
             return RedirectResponse("/cart?err=invalid_order", 303)
     except Exception:
         return RedirectResponse("/cart?err=invalid_order", 303)

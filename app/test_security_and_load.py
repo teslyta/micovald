@@ -94,6 +94,24 @@ def run_security_tests():
     r_ssrf = client.get("/api/check-zip", params={"z": "http://169.254.169"})
     assert r_ssrf.status_code == 200 and r_ssrf.json().get("valid") is False, "SEC-10 FAIL: SSRF payload not rejected by zip validator"
 
+
+    # SEC-11: Устойчивость к искажённым структурам JSON и подмене ID товара в /order/create (Malformed Payload)
+    for bad_payload in ["{not_json", "{\"id\": 1}", "[{\"id\": -1, \"qty\": 1}]", "[{\"id\": 1, \"qty\": 99999}]"]:
+        r_mp = client.post("/order/create", data={
+            "fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "test@example.com",
+            "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1",
+            "total": "1000", "cart_json": bad_payload
+        }, follow_redirects=False)
+        assert r_mp.status_code in (303, 400, 422), f"SEC-11 FAIL: Malformed cart_json accepted -> {bad_payload}"
+
+    # SEC-12: Защита от DoS через сверхдлинный payload (> 15 КБ в параметрах формы)
+    r_dos = client.post("/order/create", data={
+        "fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "test@example.com",
+        "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1",
+        "total": "1000", "cart_json": "[" + ("{\"id\":1,\"qty\":1}," * 1000) + "]"
+    }, follow_redirects=False)
+    assert r_dos.status_code in (303, 400, 413, 422), "SEC-12 FAIL: Oversized payload not blocked"
+
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10 & 2025-2026 Threats: SEC-01 .. SEC-10)!")
 def run_load_tests(total_requests=200, concurrency=20):
     endpoints = ["/", "/product/1", "/api/check-zip?z=195112", "/api/addr-suggest?z=195112&q=Заневский"]

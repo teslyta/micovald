@@ -1,0 +1,91 @@
+import time, statistics
+from concurrent.futures import ThreadPoolExecutor
+from fastapi.testclient import TestClient
+from main import app
+from security import sign_session
+
+client = TestClient(app)
+
+def run_security_tests():
+    # SEC-01: Broken Access Control & Privilege Escalation (IDOR / Admin bypass)
+    for admin_url in ["/owner", "/owner?tab=orders", "/owner/export-kudir", "/owner/export.csv"]:
+        r = client.get(admin_url, follow_redirects=False)
+        assert r.status_code in (303, 401, 403, 404), f"SEC-01 FAIL: Unauthenticated access to {admin_url} -> {r.status_code}"
+
+    # Поддельная кука сессии и сессия обычного пользователя
+    fake_tok = sign_session("admin") + "tampered"
+    r_fake = client.get("/owner", cookies={"user": fake_tok}, follow_redirects=False)
+    assert r_fake.status_code == 303, "SEC-01 FAIL: Tampered session cookie accepted"
+
+    user_tok = sign_session("regular_buyer@example.com")
+    r_priv = client.get("/owner", cookies={"user": user_tok}, follow_redirects=False)
+    assert r_priv.status_code == 303, "SEC-01 FAIL: Privilege escalation for non-admin user"
+
+    # SEC-02: Sensitive Data Exposure & Path Traversal
+    sensitive_paths = [
+        "/data/users.json", "/data/finance.json", "/data/chats.json", "/data/secret.key",
+        "/integrations.txt", "/app/main.py", "/.env", "/.git/config",
+        "/media/..%2f..%2fetc%2fpasswd", "/media/../../app/main.py"
+    ]
+    for sp in sensitive_paths:
+        rs = client.get(sp, follow_redirects=False)
+        assert rs.status_code in (303, 400, 403, 404), f"SEC-02 FAIL: Sensitive path exposed {sp} -> {rs.status_code}"
+
+    # SEC-03: Reflected & Stored XSS escaping
+    xss_payload = "<script>alert('XSS')</script>"
+    rx = client.get("/", params={"q": xss_payload})
+    assert rx.status_code == 200 and xss_payload not in rx.text, "SEC-03 FAIL: Unescaped XSS in search output"
+
+    # SEC-04: Security Headers & Session Cleanup on Logout
+    r_out = client.get("/logout", follow_redirects=False)
+    assert "storage" in r_out.headers.get("Clear-Site-Data", ""), "SEC-04 FAIL: Clear-Site-Data header missing on /logout"
+
+    # SEC-05: Anti-Scraping Bot User-Agent Blocking
+    r_bot = client.get("/", headers={"User-Agent": "HTTrack 3.49 Website Copier"}, follow_redirects=False)
+    assert r_bot.status_code in (403, 429), f"SEC-05 FAIL: Scraper bot not blocked -> {r_bot.status_code}"
+
+    # SEC-06: Business Logic / Parameter Tampering (некорректный заказ / отрицательные суммы)
+    r_bad_ord = client.post("/pay-demo", data={
+        "fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "test@example.com",
+        "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1",
+        "total": "-500", "cart_json": "[]"
+    }, follow_redirects=False)
+    assert r_bad_ord.status_code in (303, 400, 422), "SEC-06 FAIL: Negative/empty cart order accepted"
+
+    print("✅ SECURITY AUDIT PASSED (OWASP Top 10: SEC-01 .. SEC-06)!")
+
+def run_load_tests(total_requests=200, concurrency=20):
+    endpoints = ["/", "/product/1", "/api/check-zip?z=195112", "/api/addr-suggest?z=195112&q=Заневский"]
+    latencies = []
+    errors = 0
+
+    def worker(i):
+        url = endpoints[i % len(endpoints)]
+        t0 = time.perf_counter()
+        resp = client.get(url)
+        dt = (time.perf_counter() - t0) * 1000.0
+        return resp.status_code, dt
+
+    t_start = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=concurrency) as pool:
+        results = list(pool.map(worker, range(total_requests)))
+    total_time = time.perf_counter() - t_start
+
+    for code, dt in results:
+        if code != 200:
+            errors += 1
+        latencies.append(dt)
+
+    latencies.sort()
+    mean_ms = statistics.mean(latencies)
+    p95_ms = latencies[int(len(latencies) * 0.95) - 1]
+    rps = total_requests / total_time
+
+    assert errors == 0, f"LOAD TEST FAIL: {errors} non-200 responses"
+    assert p95_ms < 250.0, f"LOAD TEST FAIL: p95 latency too high ({p95_ms:.1f} ms)"
+
+    print(f"✅ LOAD TEST PASSED: {total_requests} reqs ({concurrency} threads) | Errors: {errors} | Mean: {mean_ms:.1f} ms | p95: {p95_ms:.1f} ms | Throughput: {rps:.0f} req/s")
+
+if __name__ == "__main__":
+    run_security_tests()
+    run_load_tests()

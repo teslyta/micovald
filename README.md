@@ -47,6 +47,7 @@
 - [Техники тест-дизайна (EP, BVA, Pairwise, Decision Table) и расчёт покрытия (`docs/qa/TEST_DESIGN_AND_COVERAGE.md`)](docs/qa/TEST_DESIGN_AND_COVERAGE.md)
 - [Описание всех автоматизированных E2E-тестов (`docs/qa/AUTOTESTS.md`)](docs/qa/AUTOTESTS.md)
 - [Чек-лист функционального и UX/UI-тестирования (`docs/qa/CHECKLIST.md`)](docs/qa/CHECKLIST.md)
+- [Тестирование безопасности (OWASP Top 10 / Bug Bounty) и нагрузочное тестирование (`docs/qa/SECURITY_AND_LOAD_TESTING.md`)](docs/qa/SECURITY_AND_LOAD_TESTING.md)
 - [Реестр баг-репортов по результатам тестирования (`docs/qa/BUG_REPORTS.md`)](docs/qa/BUG_REPORTS.md)
 
 

@@ -27,4 +27,4 @@ jobs:
           ]
           JSON
           docker build -t micovald-ci .
-          docker run --rm -v "$PWD/data:/app/data" -v "$PWD/media:/app/media" micovald-ci python3 /app/test_site.py
+          docker run --rm -v "$PWD/data:/app/data" -v "$PWD/media:/app/media" micovald-ci sh -c "python3 /app/test_site.py && python3 /app/test_security_and_load.py"

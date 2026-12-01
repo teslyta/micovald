@@ -83,3 +83,8 @@ assert "hdr-fav-count" in _base_html and "syncFavs" in _base_html and "#DC2626" 
 print("EXTENDED_UI_AND_LINK_CHECKS_OK")
 
 assert "mico_order_draft_v2" in open("/app/templates/cart.html", encoding="utf-8").read(), "Cart draft script missing"
+
+# AT-15: Проверка сохранения черновика данных покупателя в корзине (mico_order_draft_v2)
+_rcart = _c.get("/cart").text
+assert "mico_order_draft_v2" in _rcart and "saveCartDraft" in _rcart and "loadCartDraft" in _rcart, "AT-15 failed: cart draft persistence missing"
+print("AT_15_CART_DRAFT_PERSISTENCE_OK")

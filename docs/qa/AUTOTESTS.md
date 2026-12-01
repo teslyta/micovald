@@ -62,4 +62,4 @@
 
 
 ### Очистка тестовых артефактов (Teardown)
-После прогона автотестов (`test_site.py` и `test_security_and_load.py`) автоматически выполняется функция `_cleanup_xss_and_guests()`, которая удаляет из `data/chats.json` тестовые XSS-пейлоады (`<img src=x onerror=alert(1)>`), сохраняя при этом легитимные гостевые сессии покупателей.
+После прогона автотестов (`test_site.py` и `test_security_and_load.py`) автоматически выполняется функция `_cleanup_after_tests()`, которая удаляет из `data/chats.json` тестовые XSS-пейлоады (`<img src=x onerror=alert(1)>`), сохраняя при этом легитимные гостевые сессии покупателей.

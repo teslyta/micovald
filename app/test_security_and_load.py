@@ -52,6 +52,16 @@ def run_security_tests():
     }, follow_redirects=False)
     assert r_bad_ord.status_code in (303, 400, 422), "SEC-06 FAIL: Negative/empty cart order accepted"
 
+
+    # SEC-07: Защита от MITM, Clickjacking, CSRF и MIME-sniffing (Caddyfile & Cookie flags)
+    caddy_txt = open("/app/../Caddyfile", encoding="utf-8").read() if __import__("pathlib").Path("/app/../Caddyfile").exists() else ""
+    if caddy_txt:
+        assert "Strict-Transport-Security" in caddy_txt, "SEC-07 FAIL: HSTS (anti-MITM) missing in Caddyfile"
+        assert "X-Frame-Options" in caddy_txt, "SEC-07 FAIL: Clickjacking protection missing in Caddyfile"
+        assert "X-Content-Type-Options" in caddy_txt, "SEC-07 FAIL: MIME-sniffing protection missing in Caddyfile"
+    main_txt = open("/app/main.py", encoding="utf-8").read()
+    assert "httponly=True" in main_txt and "samesite=" in main_txt, "SEC-07 FAIL: HttpOnly/SameSite cookie flags missing"
+
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10: SEC-01 .. SEC-06)!")
 
 def run_load_tests(total_requests=200, concurrency=20):

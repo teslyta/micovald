@@ -404,4 +404,50 @@
             if (cw) cw.style.display = 'flex';
         }    });
 
+
+    // Автосохранение черновика данных покупателя в корзине, чтобы не терялись при ошибке или возврате
+    const DRAFT_KEY = 'mico_order_draft';
+    const DRAFT_IDS = ['fio-in', 'phone-in', 'email-in', 'zip-in', 'addr-in', 'ship-type', 'comment-in'];
+    function saveOrderDraft() {
+        let data = {};
+        DRAFT_IDS.forEach(id => {
+            let el = document.getElementById(id);
+            if (el) data[id] = el.value;
+        });
+        document.querySelectorAll('#order-form input[name], #order-form textarea[name], #order-form select[name]').forEach(el => {
+            if (el.name && el.type !== 'hidden' && el.type !== 'password') data['name:' + el.name] = el.value;
+        });
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    }
+    function restoreOrderDraft() {
+        let sp = new URLSearchParams(location.search);
+        if (sp.get('ok') === '1' || sp.get('paid') === '1') {
+            localStorage.removeItem(DRAFT_KEY);
+            return;
+        }
+        let raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        try {
+            let data = JSON.parse(raw);
+            DRAFT_IDS.forEach(id => {
+                let el = document.getElementById(id);
+                if (el && data[id] && !el.value) el.value = data[id];
+            });
+            document.querySelectorAll('#order-form input[name], #order-form textarea[name], #order-form select[name]').forEach(el => {
+                let k = 'name:' + el.name;
+                if (el.name && data[k] && !el.value && el.type !== 'hidden') el.value = data[k];
+            });
+            if (typeof sync === 'function') sync();
+            if (typeof window.syncCartPage === 'function') window.syncCartPage();
+        } catch (e) {}
+    }
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#order-form, .cart-form, form[action="/order"]')) saveOrderDraft();
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#order-form, .cart-form, form[action="/order"]')) saveOrderDraft();
+    });
+    document.addEventListener('DOMContentLoaded', restoreOrderDraft);
+    window.addEventListener('pageshow', restoreOrderDraft);
+
 })();

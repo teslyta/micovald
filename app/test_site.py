@@ -50,3 +50,5 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+
+assert "mico_order_draft" in open("/app/media/app.js", encoding="utf-8").read(), "Draft persistence missing"

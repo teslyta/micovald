@@ -189,4 +189,5 @@ print("AT_31_TO_32_ANTI_GIBBERISH_FILTER_OK")
 assert 'id="reviews"' in _c.get("/product/1").text and "из 5" in _c.get("/product/1").text, "AT-33 failed"
 assert "err=gibberish" in _c.post("/product/1/review", data={"author": "цуцукц", "rating": "5", "text": "цуцукц цукцкц уку"}, follow_redirects=False).headers.get("location", ""), "AT-34 gib failed"
 assert "err=109fz" in _c.post("/product/1/review", data={"author": "Иван Петров", "rating": "5", "text": "Отличное удобрение для сада"}, follow_redirects=False).headers.get("location", ""), "AT-34 109fz failed"
+assert "#reviews" in _c.get("/").text and "★★★★★" in _c.get("/").text, "AT-33 failed: catalog star ratings missing"
 print("AT_33_TO_34_AMAZON_REVIEWS_OK")

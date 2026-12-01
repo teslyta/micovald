@@ -100,7 +100,8 @@ async def home(request: Request, slug: str = "", q: str = "", cat: str = "", pur
         encs = json.loads(Path("/app/data/encyclopedia.json").read_text(encoding="utf-8")) if Path("/app/data/encyclopedia.json").exists() else []
         ql = q.lower().strip()
         found_articles = [a for a in encs if ql in (a.get("title","") + " " + a.get("body","") + " " + a.get("cat","")).lower()]
-    return templates.TemplateResponse(request, "home.html", ctx(request, slug=slug, q=q, products=items, found_articles=found_articles, tax=get_tax(), cat=cat, purp=purp))
+    ratings_map = {int(x["id"]): get_rating_summary(int(x["id"])) for x in load_products()}
+    return templates.TemplateResponse(request, "home.html", ctx(request, ratings_map=ratings_map, slug=slug, q=q, products=items, found_articles=found_articles, tax=get_tax(), cat=cat, purp=purp))
 
 @app.get("/cart", response_class=HTMLResponse)
 async def cart_p(request: Request):

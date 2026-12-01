@@ -64,6 +64,8 @@
                     {% if p.purp %}<a href="/?cat=purp:{{ p.purp|urlencode }}" class="badge" style="background:#EFF6FF; color:#1D4ED8; text-decoration:none; margin:0;" title="Фильтр по назначению: {{ p.purp }}">{{ p.purp }}</a>{% endif %}
                 </div>
                 <a href="/product/{{ p.id }}" class="title prod-link" style="margin-bottom:4px;">{{ p.name }}</a>
+                {% set rinfo = (ratings_map.get(p.id) if ratings_map else none) or {"avg": 5.0, "count": 0} %}
+                <div style="margin:2px 0 5px; font-size:12.5px;"><a href="/product/{{ p.id }}#reviews" style="text-decoration:none; color:#B45309; font-weight:700;" title="Перейти к отзывам покупателей">★★★★★ <span style="color:#133829;">{{ rinfo.avg }}</span> <span style="color:#6B7280; font-weight:500;">({{ rinfo.count }})</span></a></div>
                 <div style="font-size:11px; font-weight:700; color:{{ '#2E7D32' if (p.stock is not defined or p.stock > 0) else '#DC2626' }}; margin-bottom:4px;">{{ '✓ В наличии: ' ~ (p.stock if p.stock is defined else 1) ~ ' шт.' if (p.stock is not defined or p.stock > 0) else 'Нет в наличии' }}</div>
             </div>
             <div style="width:100%;">

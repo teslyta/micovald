@@ -1,3 +1,5 @@
+import warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning, module="fastapi.testclient")
 import time, statistics
 from concurrent.futures import ThreadPoolExecutor
 from fastapi.testclient import TestClient

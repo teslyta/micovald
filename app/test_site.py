@@ -1,3 +1,5 @@
+import warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning, module="fastapi.testclient")
 import pathlib
 import json
 import json
@@ -277,72 +279,18 @@ def _cleanup_after_tests():
         except Exception as e:
             print(f"⚠️ Ошибка очистки SQL DB: {e}")
 
+    # Очистка тестового XSS-пейлоада (AT-18) из chats.json без удаления реальных гостей
+    import json, pathlib
+    cf = pathlib.Path("/app/data/chats.json")
+    if cf.exists():
+        try:
+            d = json.loads(cf.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                nd = {k: v for k, v in d.items() if "onerror=" not in json.dumps(v) and "<img src=x" not in json.dumps(v)}
+                if len(nd) != len(d):
+                    cf.write_text(json.dumps(nd, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
     print("🧹 ТЕСТОВЫЕ ДАННЫЕ УДАЛЕНЫ ИЗ БД!")
 
 _cleanup_after_tests()
-
-# --- TEARDOWN: ОЧИСТКА ТЕСТОВЫХ ГОСТЕЙ (Guest_...) И XSS-ПЕЙЛОАДОВ ---
-def _cleanup_xss_and_guests():
-    import os, glob, json, pathlib, sqlite3
-    base_dir = "/app" if pathlib.Path("/app/data").exists() else str(pathlib.Path(__file__).resolve().parent)
-    try:
-        from db_guard import atomic_save
-    except ImportError:
-        atomic_save = lambda p, d: pathlib.Path(p).write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    def _is_dirty(val) -> bool:
-        s = val if isinstance(val, str) else json.dumps(val, ensure_ascii=False)
-        return "onerror=" in s or "<img src=x" in s
-
-    # 1. Очистка всех JSON-файлов в data/
-    for jf in glob.glob(f"{base_dir}/data/*.json"):
-        p = pathlib.Path(jf)
-        if not p.exists():
-            continue
-        try:
-            raw = p.read_text(encoding="utf-8")
-            if not _is_dirty(raw):
-                continue
-            data = json.loads(raw)
-            changed = False
-
-            if isinstance(data, dict):
-                bad_keys = [k for k, v in data.items() if _is_dirty(k) or _is_dirty(v)]
-                for k in bad_keys:
-                    del data[k]
-                    changed = True
-            elif isinstance(data, list):
-                clean_list = [item for item in data if not _is_dirty(item)]
-                if len(clean_list) != len(data):
-                    data = clean_list
-                    changed = True
-
-            if changed:
-                atomic_save(p, data)
-        except Exception as e:
-            print(f"⚠️ Ошибка очистки JSON {jf}: {e}")
-
-    # 2. Очистка SQLite баз
-    for db_path in set(glob.glob(f"{base_dir}/**/*.db", recursive=True) + glob.glob(f"{base_dir}/**/*.sqlite*", recursive=True)):
-        try:
-            conn = sqlite3.connect(db_path)
-            cur = conn.cursor()
-            tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchall()]
-            for t in tables:
-                if t.startswith("sqlite_") or t == "alembic_version":
-                    continue
-                cols = [c[1] for c in cur.execute(f"PRAGMA table_info({t});").fetchall()]
-                for col in cols:
-                    cur.execute(
-                        f"DELETE FROM {t} WHERE CAST({col} AS TEXT) LIKE '%Guest_%' "
-                        f"OR CAST({col} AS TEXT) LIKE '%onerror=%' "
-                        f"OR CAST({col} AS TEXT) LIKE '%<img src=x%';"
-                    )
-            conn.commit()
-            conn.close()
-        except Exception as e:
-            print(f"⚠️ Ошибка очистки SQLite {db_path}: {e}")
-
-    print("🧹 TEARDOWN: ТЕСТОВЫЕ ГОСТИ (Guest_...) И XSS-СООБЩЕНИЯ УДАЛЕНЫ!")
-
-_cleanup_xss_and_guests()

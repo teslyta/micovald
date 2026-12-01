@@ -32,7 +32,7 @@
     <th align="center" width="33%">Корзина и адрес с кв.</th>
   </tr>
   <tr>
-    <td valign="top" align="center"><img src="docs/screenshots/01_mob_home.png?v=13" alt="Главная мобильная"></td>
+    <td valign="top" align="center"><img src="docs/screenshots/01_mob_home_v2.png" alt="Главная мобильная"></td>
     <td valign="top" align="center"><img src="docs/screenshots/02_mob_product_chat.png" alt="Товар мобильная"></td>
     <td valign="top" align="center"><img src="docs/screenshots/03_mob_cart.png" alt="Корзина мобильная"></td>
   </tr>

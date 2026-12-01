@@ -184,3 +184,9 @@ assert is_gibberish_text("Здравствуйте, подскажите доз�
 _r_gib_chat = _c.post("/chat/send", data={"text": "цуцукц цукцкц уку"}, follow_redirects=False)
 assert _r_gib_chat.status_code == 303 and "err=gibberish" in _r_gib_chat.headers.get("location", ""), "AT-32 failed: gibberish accepted in /chat/send"
 print("AT_31_TO_32_ANTI_GIBBERISH_FILTER_OK")
+
+# AT-33..AT-34: Отзывы и рейтинги по стандарту Amazon + анти-спам и 109-ФЗ
+assert 'id="reviews"' in _c.get("/product/1").text and "из 5" in _c.get("/product/1").text, "AT-33 failed"
+assert "err=gibberish" in _c.post("/product/1/review", data={"author": "цуцукц", "rating": "5", "text": "цуцукц цукцкц уку"}, follow_redirects=False).headers.get("location", ""), "AT-34 gib failed"
+assert "err=109fz" in _c.post("/product/1/review", data={"author": "Иван Петров", "rating": "5", "text": "Отличное удобрение для сада"}, follow_redirects=False).headers.get("location", ""), "AT-34 109fz failed"
+print("AT_33_TO_34_AMAZON_REVIEWS_OK")

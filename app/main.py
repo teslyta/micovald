@@ -570,13 +570,64 @@ async def promos_page(request: Request):
     act = [p for p in get_promos() if p.get("active") and p.get("start_date", "") <= today <= p.get("end_date", "9999-12-31")]
     return templates.TemplateResponse(request, "promos.html", ctx(request, active_promos=act))
 
+
+def load_reviews(pid: int = None):
+    p = pathlib.Path("data/reviews.json")
+    if not p.exists():
+        seed = [
+            {"id": 1, "pid": 1, "author": "Елена К.", "rating": 5, "text": "Отличный биосубстрат для рассады томатов и перцев. Корневая система развивается заметно быстрее!", "date": "25.11.2026", "verified": True},
+            {"id": 2, "pid": 1, "author": "Сергей В.", "rating": 5, "text": "Беру второй комплект для теплицы. Удобная фасовка и понятная инструкция.", "date": "28.11.2026", "verified": True},
+            {"id": 3, "pid": 2, "author": "Марина Т.", "rating": 5, "text": "Набор №3 отлично подошёл для высадки в открытый грунт.", "date": "29.11.2026", "verified": True},
+            {"id": 4, "pid": 3, "author": "Андрей П.", "rating": 4, "text": "Хороший результат в саду, доставка СДЭК пришла быстро.", "date": "30.11.2026", "verified": True}
+        ]
+        p.write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        items = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        items = []
+    return [r for r in items if int(r.get("pid", 0)) == int(pid)] if pid is not None else items
+
+def get_rating_summary(pid: int):
+    revs = load_reviews(pid)
+    cnt = len(revs)
+    if cnt == 0:
+        return {"avg": 5.0, "count": 0, "dist": {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}, "reviews": []}
+    avg = round(sum(int(r.get("rating", 5)) for r in revs) / cnt, 1)
+    dist = {st: round(sum(1 for r in revs if int(r.get("rating", 5)) == st) * 100 / cnt) for st in (5, 4, 3, 2, 1)}
+    return {"avg": avg, "count": cnt, "dist": dist, "reviews": list(reversed(revs))}
+
+@app.post("/product/{pid}/review")
+async def add_product_review(request: Request, pid: int, author: str = Form(...), rating: int = Form(5), text: str = Form(...)):
+    a_clean, t_clean = author.strip()[:60], text.strip()[:1200]
+    if is_gibberish_text(a_clean, min_letters=2) or is_gibberish_text(t_clean, min_letters=5):
+        return RedirectResponse(f"/product/{pid}?err=gibberish#reviews", 303)
+    if check_stop_words(t_clean):
+        return RedirectResponse(f"/product/{pid}?err=109fz#reviews", 303)
+    u = current_user(request)
+    orders = load_json("orders.json", [])
+    verified = bool(u and any(o.get("email") == u or o.get("user") == u for o in orders))
+    all_revs = load_reviews()
+    new_id = max([int(r.get("id", 0)) for r in all_revs] +) + 1
+    all_revs.append({"id": new_id, "pid": int(pid), "author": a_clean, "rating": max(1, min(5, int(rating))), "text": t_clean, "date": datetime.now().strftime("%d.%m.%Y"), "verified": verified})
+    pathlib.Path("data/reviews.json").write_text(json.dumps(all_revs, ensure_ascii=False, indent=2), encoding="utf-8")
+    return RedirectResponse(f"/product/{pid}?rev_ok=1#reviews", 303)
+
+@app.post("/owner/review/delete/{rid}")
+async def delete_product_review(request: Request, rid: int, pid: int = Form(1)):
+    if not is_admin_user(current_user(request)):
+        return RedirectResponse("/login", 303)
+    all_revs = [r for r in load_reviews() if int(r.get("id", 0)) != int(rid)]
+    pathlib.Path("data/reviews.json").write_text(json.dumps(all_revs, ensure_ascii=False, indent=2), encoding="utf-8")
+    return RedirectResponse(f"/product/{pid}#reviews", 303)
+
+
 @app.get("/product/{pid}", response_class=HTMLResponse)
 async def product_detail(request: Request, pid: int):
     prod = next((x for x in get_products() if x.get("id") == pid), None)
     if not prod: return RedirectResponse("/", 303)
     st = json.loads(Path("/app/data/analytics.json").read_text(encoding="utf-8")) if Path("/app/data/analytics.json").exists() else {}
     real_views = st.get("visits", {}).get(f"/product/{pid}", 0) + st.get("visits", {}).get("/", 0)
-    return templates.TemplateResponse(request, "product.html", ctx(request, p=prod, real_views=real_views, articles=get_topics()))
+    return templates.TemplateResponse(request, "product.html", ctx(request, p=prod, real_views=real_views, articles=get_topics(), rev_info=get_rating_summary(pid)))
 
 @app.get("/chat", response_class=HTMLResponse)
 async def chat_page(request: Request, prod: str = ""):

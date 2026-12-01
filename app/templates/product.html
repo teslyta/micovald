@@ -117,4 +117,53 @@ function addProdWithQty(btn) {
 }
 document.addEventListener('DOMContentLoaded', () => { syncFavs(); syncCartBtns(); let s = localStorage.getItem('mico_ship_pref'); if (s && document.getElementById('prod-ship')) { document.getElementById('prod-ship').value = s; updShipHint(); } });
 </script>
+
+<section id="reviews" style="margin-top:24px; background:#fff; border:1px solid #D5E4DC; border-radius:12px; padding:18px;">
+  <h2 style="margin:0 0 14px; color:#133829; font-size:19px;">⭐ Отзывы покупателей о товаре</h2>
+  {% set ri = rev_info or {'avg': 5.0, 'count': 0, 'dist': {5:0,4:0,3:0,2:0,1:0}, 'reviews': []} %}
+  <div style="display:flex; gap:20px; flex-wrap:wrap; border-bottom:1px solid #E2E8F0; padding-bottom:16px; margin-bottom:16px;">
+    <div style="min-width:205px; background:#F8FAF9; border:1px solid #C6DDD0; border-radius:10px; padding:12px;">
+      <div style="font-size:26px; font-weight:800; color:#133829;">{{ ri.avg }} <span style="font-size:14px; color:#4B5563;">из 5</span></div>
+      <div style="color:#F59E0B; font-size:18px; margin:2px 0;">★★★★★</div>
+      <div style="font-size:12.5px; color:#4B5563;">Всего оценок: <b>{{ ri.count }}</b></div>
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px; font-size:12px;">
+        {% for star in (5, 4, 3, 2, 1) %}
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="width:30px; font-weight:600;">{{ star }} ★</span>
+          <div style="flex:1; height:8px; background:#E2E8F0; border-radius:4px; overflow:hidden;"><div style="width:{{ ri.dist[star] }}%; height:100%; background:#F59E0B;"></div></div>
+          <span style="width:32px; text-align:right; color:#4B5563;">{{ ri.dist[star] }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <form method="post" action="/product/{{ p.id }}/review" style="flex:1; min-width:250px; background:#F8FAF9; border:1px solid #C6DDD0; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+      <b style="color:#133829; font-size:14.5px;">Оставить отзыв о товаре</b>
+      {% if request.query_params.get('rev_ok') %}<div style="background:#DCFCE7; color:#166534; padding:6px 10px; border-radius:6px; font-size:12.5px;">✓ Спасибо! Ваш отзыв опубликован.</div>{% endif %}
+      {% if request.query_params.get('err') == '109fz' %}<div style="background:#FEF2F2; color:#991B1B; padding:6px 10px; border-radius:6px; font-size:12.5px;">⚠ Отзыв содержит запрещённые термины (109-ФЗ).</div>{% endif %}
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" name="author" required maxlength="60" placeholder="Ваше имя (например, Анна М.)" style="flex:1; min-width:150px; padding:7px; border:1px solid #ccc; border-radius:6px;">
+        <select name="rating" style="padding:7px; border:1px solid #ccc; border-radius:6px; background:#fff; color:#B45309; font-weight:700;">
+          <option value="5" selected>★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option>
+        </select>
+      </div>
+      <textarea name="text" rows="2" required maxlength="1200" placeholder="Опишите ваш опыт применения биосубстрата..." style="width:100%; padding:7px; border:1px solid #ccc; border-radius:6px; font-family:inherit;"></textarea>
+      <button type="submit" style="align-self:flex-start; background:#133829; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Опубликовать отзыв</button>
+    </form>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:10px;">
+    {% for r in ri.reviews %}
+    <div style="border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+        <div><b style="color:#133829;">{{ r.author }}</b> <span style="color:#F59E0B;">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span> {% if r.verified %}<span style="background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; font-size:11px; font-weight:700; padding:1px 6px; border-radius:10px;">✓ Проверенная покупка</span>{% endif %}</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:#6B7280;">{{ r.date }}</span>
+          {% if is_admin %}<form method="post" action="/owner/review/delete/{{ r.id }}" style="margin:0;"><input type="hidden" name="pid" value="{{ p.id }}"><button type="submit" style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:5px; padding:2px 7px; font-size:11px; cursor:pointer;">Удалить</button></form>{% endif %}
+        </div>
+      </div>
+      <div style="color:#1F2937; font-size:13.5px;">{{ r.text }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
 {% endblock %}

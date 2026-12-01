@@ -409,13 +409,14 @@
     const DRAFT_KEY = 'mico_order_draft';
     const DRAFT_IDS = ['fio-in', 'phone-in', 'email-in', 'zip-in', 'addr-in', 'ship-type', 'comment-in'];
     function saveOrderDraft() {
+        if (!location.pathname.startsWith('/cart')) return;
         let data = {};
         DRAFT_IDS.forEach(id => {
             let el = document.getElementById(id);
             if (el) data[id] = el.value;
         });
-        document.querySelectorAll('#order-form input[name], #order-form textarea[name], #order-form select[name]').forEach(el => {
-            if (el.name && el.type !== 'hidden' && el.type !== 'password') data['name:' + el.name] = el.value;
+        document.querySelectorAll('main input[name], main textarea[name], main select[name]').forEach(el => {
+            if (el.name && el.type !== 'hidden' && el.type !== 'password' && el.type !== 'checkbox') data['name:' + el.name] = el.value;
         });
         localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
     }
@@ -433,7 +434,7 @@
                 let el = document.getElementById(id);
                 if (el && data[id] && !el.value) el.value = data[id];
             });
-            document.querySelectorAll('#order-form input[name], #order-form textarea[name], #order-form select[name]').forEach(el => {
+            document.querySelectorAll('main input[name], main textarea[name], main select[name]').forEach(el => {
                 let k = 'name:' + el.name;
                 if (el.name && data[k] && !el.value && el.type !== 'hidden') el.value = data[k];
             });
@@ -442,10 +443,10 @@
         } catch (e) {}
     }
     document.addEventListener('input', function(e) {
-        if (e.target && e.target.closest('#order-form, .cart-form, form[action="/order"]')) saveOrderDraft();
+        if (location.pathname.startsWith('/cart')) saveOrderDraft();
     });
     document.addEventListener('change', function(e) {
-        if (e.target && e.target.closest('#order-form, .cart-form, form[action="/order"]')) saveOrderDraft();
+        if (location.pathname.startsWith('/cart')) saveOrderDraft();
     });
     document.addEventListener('DOMContentLoaded', restoreOrderDraft);
     window.addEventListener('pageshow', restoreOrderDraft);

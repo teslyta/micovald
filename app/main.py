@@ -483,6 +483,13 @@ async def api_spellcheck(request: Request, text: str = Form("")):
             errors.append({"word": w, "suggestions": [re.sub(r"(.)\1{2,}", r"\1\1", w)]})
         elif re.search(r"(жы|шы|чя|щя|чю|щю)", wl):
             errors.append({"word": w, "suggestions": ["Проверьте правописание жи-ши / ча-ща / чу-щу"]})
+    # 3. Проверка базового синтаксиса и пунктуации (пробел перед запятой/точкой, отсутствие пробела после знака, строчная буква в начале предложения)
+    if re.search(r"\s+[,\.!\?;:]", clean_t):
+        errors.append({"word": "Пунктуация", "suggestions": ["Уберите пробел перед знаком препинания"]})
+    if re.search(r"[,\.!\?;:][А-Яа-яЁёA-Za-z]", clean_t):
+        errors.append({"word": "Пунктуация", "suggestions": ["Поставьте пробел после знака препинания"]})
+    if re.match(r"^[a-zа-яё]", clean_t):
+        errors.append({"word": "Синтаксис", "suggestions": ["Начните предложение с заглавной буквы"]})
     return {"ok": len(errors) == 0, "source": "offline_rules", "errors": errors}
 
 @app.get("/api/check-zip")

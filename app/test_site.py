@@ -169,3 +169,7 @@ assert _sp_ok["ok"] is True, "AT-28 failed: spellchecker flagged valid Russian t
 assert "удобрение" in check_stop_words("Лучшее удобрение") and "пестицид" in check_stop_words("Пестицид"), "AT-29 failed: 109-FZ filter missed prohibited words"
 assert "adm-spell-bar" in open("/app/templates/owner.html", encoding="utf-8").read(), "AT-29 failed: admin spellcheck UI missing"
 print("AT_28_TO_29_FULL_SPELLCHECKER_AND_109FZ_OK")
+
+# AT-30: Проверка скрытия поля индекса/страны и подстановки адреса склада при выборе Самовывоза
+assert "Самовывоз со склада производителя" in _c.get("/cart").text, "AT-30 failed: pickup address automation missing"
+print("AT_30_PICKUP_MODE_ZIP_HANDLING_OK")

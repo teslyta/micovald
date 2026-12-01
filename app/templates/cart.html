@@ -215,4 +215,42 @@ window.addEventListener("pageshow", function(){ items = JSON.parse(localStorage.
 })();
 </script>
 
+
+<script>
+(function(){
+  const origSync = window.sync;
+  window.sync = function() {
+    if (typeof origSync === 'function') origSync.apply(this, arguments);
+    let st = document.getElementById('ship-type');
+    let zi = document.getElementById('zip-in');
+    let ai = document.getElementById('addr-in');
+    let ci = document.getElementById('country-in');
+    let zerr = document.getElementById('zip-err');
+    let aerr = document.getElementById('addr-err');
+    if (!st || !zi || !ai) return;
+    let isPickup = (st.value || '').toLowerCase().includes('самовывоз');
+    if (isPickup) {
+      if (ci) ci.parentElement.style.display = 'none';
+      zi.parentElement.style.display = 'none';
+      ai.readOnly = true;
+      ai.style.background = '#F1F5F9';
+      ai.value = 'Самовывоз со склада производителя (г. Санкт-Петербург)';
+      zi.value = '190000';
+      if (zerr) zerr.style.display = 'none';
+      if (aerr) aerr.style.display = 'none';
+    } else {
+      if (ci) ci.parentElement.style.display = '';
+      zi.parentElement.style.display = '';
+      if (ai.readOnly) {
+        ai.readOnly = false;
+        ai.style.background = '#FFFFFF';
+        ai.value = '';
+        if (zi.value === '190000') zi.value = '';
+        if (typeof window.loadCartDraft === 'function') window.loadCartDraft();
+      }
+    }
+  };
+})();
+</script>
+
 {% endblock %}

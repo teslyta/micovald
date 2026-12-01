@@ -18,10 +18,11 @@ jobs:
         run: |
           mkdir -p data media/products
           cp -n integrations.example.txt integrations.txt || true
+          printf "RIFF\x1a\x00\x00\x00WEBPVP8 \x0e\x00\x00\x00\x10\x00\x00\x9d\x01\x2a\x01\x00\x01\x00\x00\x34\x25\xa4\x00\x03\x70\x00\xfe\xfb\x94\x00\x00" > media/products/p1.webp
           cat << 'JSON' > data/products.json
           [
-            {"id": 1, "name": "Миковальд СП, комплект 10x10 г", "category": "Субстраты почвенные", "purpose": "Для почвы", "price": 2638, "stock": 15, "img": "/media/products/sample1.webp", "desc": "Почвенный биосубстрат для рассады и овощных культур."},
-            {"id": 2, "name": "Миковальд, набор №3 К и Т", "category": "Наборы и комплекты", "purpose": "Наборы и комплекты", "price": 2134, "stock": 10, "img": "/media/products/sample2.webp", "desc": "Комплексный набор субстратов для теплиц и открытого грунта."}
+            {"id": 1, "name": "Миковальд СП, комплект 10x10 г", "category": "substrates", "purposes": ["Для почвы", "Теплица и рассада", "Открытый грунт и сад"], "purpose": "Для почвы", "price": 2638, "stock": 15, "img": "/media/products/p1.webp", "desc": "Почвенный биосубстрат для рассады и овощных культур."},
+            {"id": 2, "name": "Миковальд, набор №3 К и Т", "category": "sets", "purposes": ["Для почвы", "Теплица и рассада", "Открытый грунт и сад"], "purpose": "Теплица и рассада", "price": 2134, "stock": 10, "img": "/media/products/p1.webp", "desc": "Комплексный набор субстратов для теплиц и открытого грунта."}
           ]
           JSON
           docker build -t micovald-ci .

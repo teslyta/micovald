@@ -62,6 +62,16 @@ def run_security_tests():
     main_txt = open("/app/main.py", encoding="utf-8").read()
     assert "httponly=True" in main_txt and "samesite=" in main_txt, "SEC-07 FAIL: HttpOnly/SameSite cookie flags missing"
 
+
+    # SEC-08: Защита от современных угроз 2025-2026 (Supply Chain / Magecart, AiTM UA-binding, CSV Formula Injection)
+    from main import safe_csv_cell
+    assert safe_csv_cell("=HYPERLINK(\"http://evil.com\")").startswith("'"), "SEC-08 FAIL: CSV Formula Injection not neutralized"
+    base_tpl = open("/app/templates/base.html", encoding="utf-8").read()
+    assert "cdn.jsdelivr.net" not in base_tpl and "unpkg.com" not in base_tpl, "SEC-08 FAIL: External CDN script risk (Supply Chain)"
+    from security import verify_session
+    tok_ua = sign_session("admin", "Mozilla/5.0 (TrustedDevice)")
+    assert verify_session(tok_ua, "Mozilla/5.0 (AttackerAiTMProxy)") == "", "SEC-08 FAIL: Session token not bound to User-Agent (AiTM risk)"
+
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10: SEC-01 .. SEC-06)!")
 
 def run_load_tests(total_requests=200, concurrency=20):

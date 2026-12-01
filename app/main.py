@@ -77,6 +77,13 @@ def get_chat_actor(request: Request):
         gid = "Guest_" + uuid.uuid4().hex[:6].upper()
     return gid, True
 
+
+def safe_csv_cell(val) -> str:
+    s = str(val if val is not None else "")
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
 def ctx(request: Request, **extra):
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
     return {"request": request, "tax": get_tax(), "used_cats": sorted({x.get("cat","") for x in get_products() if x.get("cat")}), "used_purps": sorted({x.get("purp","") for x in get_products() if x.get("purp")}), "active_promo": get_active_promo(), "unread_chat": count_unread_for_user(u), "admin_unread_chat": count_unread_for_admin(), "all_chats": (load_chats() if is_admin_user(u) else {}), "nav_topics": get_topics(), "my_chat_msgs": get_user_chat(u or request.cookies.get("guest_chat_id", ""), mark_read=False)[-8:], "nav_articles": (json.loads(Path("/app/data/encyclopedia.json").read_text(encoding="utf-8")) if Path("/app/data/encyclopedia.json").exists() else []), "valid_pairs_json": json.dumps([{"c": x.get("cat",""), "p": x.get("purp","")} for x in get_products()], ensure_ascii=False), "user": u, "is_admin": is_admin_user(u), "tax": get_tax(), "used_cats": sorted({x.get("cat","") for x in get_products() if x.get("cat")}), "used_purps": sorted({x.get("purp","") for x in get_products() if x.get("purp")}), "active_promo": get_active_promo(), "unread_chat": count_unread_for_user(u), "admin_unread_chat": count_unread_for_admin(), "all_chats": (load_chats() if is_admin_user(u) else {}), "nav_topics": get_topics(), "my_chat_msgs": get_user_chat(u or request.cookies.get("guest_chat_id", ""), mark_read=False)[-8:], "nav_articles": (json.loads(Path("/app/data/encyclopedia.json").read_text(encoding="utf-8")) if Path("/app/data/encyclopedia.json").exists() else []), "valid_pairs_json": json.dumps([{"c": x.get("cat",""), "p": x.get("purp","")} for x in get_products()], ensure_ascii=False), "undo": get_undo() if u in [k for k, v in load_users().items() if k == "admin" or v.get("role") == "admin"] else None, **extra}

@@ -19,7 +19,7 @@ from finance import get_records, add_order, add_manual, update_order, refund_ord
 from farmers import get_farmers, add_farmer, del_farmer, FARM_FILE
 from upload_guard import save_safe_image
 from undo_mgr import save_undo, get_undo, apply_undo
-from validators import validate_order_data
+from validators import validate_order_data, is_gibberish_text
 
 app = FastAPI()
 
@@ -269,6 +269,8 @@ async def user_cancel_order(request: Request, oid: int):
 
 @app.post("/farmers/send")
 async def farmers_send(request: Request, kind: str = Form("Сотрудничество"), name: str = Form(...), phone: str = Form(...), farm: str = Form(""), msg: str = Form(...)):
+    if is_gibberish_text(f"{name} {msg}", min_letters=5):
+        return RedirectResponse("/farmers?err=gibberish", 303)
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
     clean_n, clean_m = name.strip(), msg.strip()
     digits_p = "".join(c for c in phone if c.isdigit())
@@ -576,6 +578,8 @@ async def chat_page(request: Request, prod: str = ""):
 
 @app.post("/chat/send")
 async def chat_send(request: Request, text: str = Form(...), prod_name: str = Form(""), guest_name: str = Form("")):
+    if "<" not in text and is_gibberish_text(text, min_letters=3):
+        return RedirectResponse("/chat?err=gibberish", 303)
     actor, is_guest = get_chat_actor(request)
     label = f"{actor} ({guest_name.strip()})" if (is_guest and guest_name.strip()) else actor
     add_chat_msg(actor, "user", text, prod_name)

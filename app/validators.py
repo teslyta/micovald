@@ -15,3 +15,27 @@ def validate_order_data(fio: str, phone: str, zip_code: str, address: str) -> st
     if len(a) < 10 or not re.search(r"[А-Яа-яЁё]{3,}", a) or not re.search(r"\d+", a):
         return "Укажите полный адрес: город, улицу и номер дома"
     return ""
+
+def is_gibberish_text(text: str, min_letters: int = 4) -> str:
+    import re
+    raw = (text or "").strip()
+    letters = re.findall(r"[А-Яа-яЁёA-Za-z]", raw)
+    if len(letters) < min_letters:
+        return "Текст слишком короткий — опишите ваш вопрос подробнее"
+    low = "".join(letters).lower()
+    # 1. Клавиатурные ряды
+    walks = ("йцукен", "цукенг", "фывапр", "ывапро", "ячсмит", "qwerty", "asdfgh", "zxcvbn", "12345")
+    if any(w in low for w in walks):
+        return "Обнаружен случайный набор символов с клавиатуры"
+    # 2. Повторы одной буквы (3+ подряд) или повторяющиеся слоги (цуцукц, блаблабла)
+    if re.search(r"(.)\1{2,}", low) or re.search(r"(.{2,3})\1{2,}", low):
+        return "Обнаружены повторяющиеся бессмысленные сочетания букв"
+    # 3. Проверка соотношения гласных (в нормальной речи 20%..70% гласных)
+    vowels = sum(1 for ch in low if ch in "аеёиоуыэюяaeiouy")
+    ratio = vowels / len(low)
+    if len(low) >= 6 and (ratio < 0.16 or ratio > 0.78):
+        return "Введите осмысленный текст (нарушено соотношение гласных и согласных)"
+    # 4. Проверка уникальности символов (например, 'цуцукц цукцкц уку' состоит всего из 3 букв)
+    if len(low) >= 10 and (len(set(low)) / len(low)) < 0.28:
+        return "Текст состоит из однотипных повторяющихся букв — напишите осмысленное сообщение"
+    return ""

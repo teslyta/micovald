@@ -173,3 +173,12 @@ print("AT_28_TO_29_FULL_SPELLCHECKER_AND_109FZ_OK")
 # AT-30: Проверка скрытия поля индекса/страны и подстановки адреса склада при выборе Самовывоза
 assert "Самовывоз со склада производителя" in _c.get("/cart").text, "AT-30 failed: pickup address automation missing"
 print("AT_30_PICKUP_MODE_ZIP_HANDLING_OK")
+
+# AT-31..AT-32: Фильтрация бессмысленного ввода (абракадабры 'цуцукц цукцкц уку') в чате и форме обратной связи
+from validators import is_gibberish_text
+assert is_gibberish_text("цуцукц цукцкц уку") != "", "AT-31 failed: gibberish 'цуцукц цукцкц уку' not caught"
+assert is_gibberish_text("фывапролджэ") != "", "AT-31 failed: keyboard walk not caught"
+assert is_gibberish_text("Здравствуйте, подскажите дозировку для томатов") == "", "AT-31 failed: valid message rejected"
+_r_gib_chat = _c.post("/chat/send", data={"text": "цуцукц цукцкц уку"}, follow_redirects=False)
+assert _r_gib_chat.status_code == 303 and "err=gibberish" in _r_gib_chat.headers.get("location", ""), "AT-32 failed: gibberish accepted in /chat/send"
+print("AT_31_TO_32_ANTI_GIBBERISH_FILTER_OK")

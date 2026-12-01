@@ -47,7 +47,7 @@
                 <option value="pickup">Самовывоз — г. Санкт-Петербург (0 ₽, бесплатно)</option>
             </select>
             <div id="pickup-box" style="display:none; margin-top:8px; font-size:13px; color:#065F46; background:#ECFDF5; padding:8px 10px; border-radius:6px;">
-                <b>Пункт самовывоза MICOVALD:</b> г. Санкт-Петербург, ул. Тестовая, д. 1 (пн–пт с 10:00 до 19:00). Оплата на сайте или при получении.
+                <b>Пункт самовывоза MICOVALD:</b> г. Санкт-Петербург, склад производителя (пн–пт с 10:00 до 19:00). Оплата на сайте или при получении.
             </div>
         </div>
         <div style="border-top:1px solid #D1DDD6; padding-top:10px;">
@@ -112,6 +112,7 @@ function checkAll() {
     let okP = mark('phone-in', 'phone-err', document.getElementById('phone-in').value.replace(/\D/g,'').length === 11 ? '' : 'Введите 11 цифр телефона');
     let em = document.getElementById('email-in').value.trim();
     let okE = mark('email-in', 'email-err', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? '' : 'Введите корректный Email для чека');
+    if ((document.getElementById('ship-type')?.value || '') === 'pickup') { return okF && okP && okE; }
     let z = document.getElementById('zip-in').value.trim().toUpperCase();
     let badZip = z.length < 4 || z.length > 10 || !/\d/.test(z) || /^(.)\1+$/.test(z) || z === '123456' || z === '654321';
     let zipEl = document.getElementById('zip-in');
@@ -157,21 +158,22 @@ function sync() {
     let zipEl = document.getElementById('zip-in'), addrEl = document.getElementById('addr-in');
     let countryEl = document.getElementById('country-in');
     if (zipEl && addrEl) {
+        let row1 = zipEl.parentElement ? zipEl.parentElement.parentElement : null;
+        let row2 = addrEl.parentElement;
         if (st === 'pickup') {
-            if (countryEl) countryEl.parentElement.style.display = 'none';
-            zipEl.parentElement.style.display = 'none';
+            if (row1) row1.style.display = 'none';
+            if (row2) row2.style.display = 'none';
             zipEl.value = '190000';
-            addrEl.readOnly = true;
-            addrEl.style.background = '#F1F5F9';
             addrEl.value = 'Самовывоз со склада производителя (г. Санкт-Петербург)';
+            if (document.getElementById('zip-err')) document.getElementById('zip-err').style.display = 'none';
+            if (document.getElementById('addr-err')) document.getElementById('addr-err').style.display = 'none';
         } else {
-            if (countryEl) countryEl.parentElement.style.display = '';
-            zipEl.parentElement.style.display = '';
-            if (addrEl.readOnly) {
-                addrEl.readOnly = false;
-                addrEl.style.background = '#FFFFFF';
+            let wasHidden = (row1 && row1.style.display === 'none');
+            if (row1) row1.style.display = 'flex';
+            if (row2) row2.style.display = 'block';
+            if (wasHidden || zipEl.value === '190000') {
+                zipEl.value = '';
                 addrEl.value = '';
-                if (zipEl.value === '190000') zipEl.value = '';
                 if (typeof window.loadCartDraft === 'function') window.loadCartDraft();
             }
         }
@@ -215,6 +217,7 @@ window.addEventListener("pageshow", function(){ items = JSON.parse(localStorage.
         try { localStorage.setItem(DK, JSON.stringify(d)); } catch(e) {}
     };
     window.loadCartDraft = function() {
+        if ((document.getElementById('ship-type')?.value || '') === 'pickup') return;
         let sp = new URLSearchParams(location.search);
         if (sp.get('ok') === '1' || sp.get('paid') === '1') { localStorage.removeItem(DK); return; }
         try {

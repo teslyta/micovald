@@ -107,10 +107,20 @@ function checkAll() {
     let okP = mark('phone-in', 'phone-err', document.getElementById('phone-in').value.replace(/\D/g,'').length === 11 ? '' : 'Введите 11 цифр телефона');
     let em = document.getElementById('email-in').value.trim();
     let okE = mark('email-in', 'email-err', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? '' : 'Введите корректный Email для чека');
-    let z = document.getElementById('zip-in').value;
-    let okZ = mark('zip-in', 'zip-err', /^\d{6}$/.test(z) && z !== '000000' ? '' : 'Введите корректный индекс (6 цифр для РФ/СНГ или 4–10 символов для заграницы)');
+    let z = document.getElementById('zip-in').value.trim().toUpperCase();
+    let badZip = z.length < 4 || z.length > 10 || !/\d/.test(z) || /^(.)\1+$/.test(z) || z === '123456' || z === '654321';
+    let zipEl = document.getElementById('zip-in');
+    let zipErrEl = document.getElementById('zip-err');
+    let okZ = !badZip;
+    if (badZip) {
+        if (zipEl) zipEl.style.borderColor = '#DC2626';
+        if (zipErrEl) { zipErrEl.style.color = '#DC2626'; zipErrEl.innerText = 'Введите корректный индекс (6 цифр для РФ/СНГ или 4–10 символов для заграницы)'; zipErrEl.style.display = 'block'; }
+    } else {
+        if (zipEl) zipEl.style.borderColor = '#15803D';
+        if (zipErrEl && zipErrEl.style.color !== 'rgb(21, 128, 61)' && !zipErrEl.innerText.startsWith('✓')) { zipErrEl.style.display = 'none'; }
+    }
     let a = document.getElementById('addr-in').value.trim();
-    let okA = mark('addr-in', 'addr-err', (a.length >= 10 && /[А-Яа-яЁё]{3,}/.test(a) && /\d+/.test(a)) ? '' : 'Укажите город, улицу и номер дома');
+    let okA = mark('addr-in', 'addr-err', (a.length >= 8 && /[А-Яа-яЁёA-Za-z]{3,}/.test(a) && /\d+/.test(a)) ? '' : 'Укажите город, улицу и номер дома');
     return okF && okP && okE && okZ && okA;
 }
 function sync() {

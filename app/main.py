@@ -449,7 +449,7 @@ async def api_check_zip(z: str = "", country: str = ""):
         if 101000 <= zi <= 699999:
             reg = "г. Москва" if 101000 <= zi <= 135999 else ("г. Санкт-Петербург" if 190000 <= zi <= 199999 else "РФ")
             return {"valid": True, "status": "ru_range", "country": "Россия", "city": reg, "msg": f"✓ Россия — действующий диапазон ({reg})"}
-        if 10000 <= zi <= 161999:
+        if zc.startswith("0") and 10000 <= zi <= 161999:
             return {"valid": True, "status": "kz", "country": "Казахстан", "city": "Республика Казахстан", "msg": "✓ Казахстан — индекс подтверждён (СДЭК / Почта)"}
         if 720000 <= zi <= 725999:
             return {"valid": True, "status": "kg", "country": "Кыргызстан", "city": "Кыргызская Республика", "msg": "✓ Кыргызстан — индекс подтверждён (СДЭК / Почта)"}

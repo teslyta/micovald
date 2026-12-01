@@ -107,3 +107,5 @@ _zr_w = _c.get("/api/check-zip?z=SW1A-1AA").json()
 assert _zr_w.get("country") == "Другая страна (Мир)", "Country auto-detect failed for World"
 assert 'id="country-in"' in _c.get("/cart").text, "Country select missing in cart.html"
 print("COUNTRY_AUTO_DETECT_AND_SELECT_OK")
+
+assert _c.get("/api/check-zip?z=162001").json().get("country") == "Россия", "162001 must be Russia"

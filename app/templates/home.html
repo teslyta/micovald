@@ -42,7 +42,7 @@
         {% endif %}
         {% if active_promo %}
         <div id="promo-box" style="margin-top:12px; padding:12px; border-radius:10px; background:#FFFBEB; border:1px solid #F59E0B;">
-            <span class="badge" style="background:#FEE2E2; color:#DC2626;">АКЦИЯ • −{{ active_promo.discount }}%</span>
+            <span class="badge" style="background:#FEE2E2; color:#DC2626;">АКЦИЯ • −{{ active_promo.get('discount', 0) }}%</span>
             <b style="color:#133829; display:block; margin:4px 0; font-size:14px;">{{ active_promo.title }}</b>
             <p style="font-size:12px; color:#374151; margin-bottom:4px; line-height:1.4;">{{ active_promo.desc }}</p>
             <div style="font-size:11px; color:#2E7D32; font-weight:700;">Действует до {{ active_promo.end_date }}</div>
@@ -70,7 +70,7 @@
             </div>
             <div style="width:100%;">
                 {% set promo_ok = active_promo and (not active_promo.target_cat or active_promo.target_cat == p.cat or active_promo.target_cat == p.purp) %}
-                {% set disc_pct = active_promo.discount if promo_ok else (5 if user else 0) %}
+                {% set disc_pct = active_promo.get('discount', 0) if promo_ok else (5 if user else 0) %}
                 {% if disc_pct > 0 %}
                 <div style="margin:4px 0 8px; display:flex; align-items:baseline; justify-content:center; gap:8px; flex-wrap:wrap;">
                     <span class="price" style="margin:0; font-size:21px; font-weight:800; color:#DC2626;">{{ (p.price * (100 - disc_pct) / 100)|round|int }} ₽</span>

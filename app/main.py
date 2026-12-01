@@ -240,6 +240,13 @@ async def order_get_redir(): return RedirectResponse("/cart", 303)
 
 @app.post("/order/create")
 async def create_order(request: Request, fio: str = Form(...), phone: str = Form(...), email: str = Form(...), zip_code: str = Form(...), address: str = Form(...), total: int = Form(...), summary: str = Form(...), cart_json: str = Form("[]")):
+
+    try:
+        _c_items = json.loads(cart_json or "[]")
+        if int(total) <= 0 or not isinstance(_c_items, list) or len(_c_items) == 0 or any(int(x.get("qty", 0)) <= 0 for x in _c_items):
+            return RedirectResponse("/cart?err=invalid_order", 303)
+    except Exception:
+        return RedirectResponse("/cart?err=invalid_order", 303)
     err = validate_order_data(fio, phone, zip_code, address)
     if "@" not in email: err = "Укажите корректный Email для получения чека"
     if total <= 0 or err: return RedirectResponse(f"/cart?err={urllib.parse.quote(err or 'Корзина пуста')}", 303)

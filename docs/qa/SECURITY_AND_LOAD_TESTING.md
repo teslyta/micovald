@@ -13,7 +13,7 @@
 | **SEC-03** | **Cross-Site Scripting (Reflected & Stored XSS)** | Передача `<script>alert('XSS')</script>` в поисковый запрос `/?q=...` | Автоэкранирование HTML в Jinja2 нейтрализует теги; исполнение JS в браузере невозможно |
 | **SEC-04** | **Session Management & Client Storage Leak** | Выход из аккаунта через `GET /logout` на общем устройстве | Сервер отправляет `Clear-Site-Data: "storage"` и удаляет сессионную куку |
 | **SEC-05** | **Automated Scraping & Bot Abuse** | Запросы от агрессивных парсеров и грабберов сайтов (`HTTrack Website Copier`) | Middleware отклоняет запросы парсеров (`403 Forbidden`) |
-| **SEC-06** | **Business Logic & Parameter Tampering** | Попытка оформления заказа с пустой корзиной или подменённой отрицательной суммой (`total = -500`) | Сервер отклоняет некорректный заказ и не списывает остатки |
+| **SEC-06** | **Business Logic & Parameter Tampering** | Попытка оформления заказа в `POST /order/create` с пустой корзиной или подменённой отрицательной суммой (`total = -500`) | Сервер отклоняет некорректный заказ (`303 -> /cart?err=invalid_order`) и не списывает остатки (`BUG-026`) |
 
 ---
 

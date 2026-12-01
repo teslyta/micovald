@@ -45,7 +45,7 @@ def run_security_tests():
     assert r_bot.status_code in (403, 429), f"SEC-05 FAIL: Scraper bot not blocked -> {r_bot.status_code}"
 
     # SEC-06: Business Logic / Parameter Tampering (некорректный заказ / отрицательные суммы)
-    r_bad_ord = client.post("/pay-demo", data={
+    r_bad_ord = client.post("/order/create", data={
         "fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "test@example.com",
         "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1",
         "total": "-500", "cart_json": "[]"

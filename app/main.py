@@ -183,6 +183,8 @@ async def acc_p(request: Request, msg: str = ""):
 
 @app.post("/account/profile")
 async def save_prof(request: Request, fio: str = Form(""), email: str = Form(...), phone: str = Form("")):
+    if is_gibberish_text(name, min_letters=3):
+        return RedirectResponse("/account?err=gibberish", 303)
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
     if not u: return RedirectResponse("/login", 303)
     users = load_users()
@@ -211,6 +213,8 @@ async def do_login(request: Request, login: str = Form(...), password: str = For
 
 @app.post("/register")
 async def do_reg(request: Request, login: str = Form(...), email: str = Form(...), password: str = Form(...)):
+    if is_gibberish_text(name, min_letters=3):
+        return RedirectResponse("/register?err=gibberish", 303)
     users = load_users(); l = login.strip()
     if l in users or "@" not in email: return RedirectResponse("/register?err=1", 303)
     users[l] = {"pw": hash_pw(password.strip()), "email": email.strip(), "2fa": True, "role": "user"}

@@ -19,18 +19,16 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install fastapi uvicorn jinja2 python-multipart httpx itsdangerous
-
-      - name: Prepare isolated test environment
+      - name: Prepare /app environment & install dependencies
         run: |
           mkdir -p data media/products
           cp -n integrations.example.txt integrations.txt || true
+          sudo ln -sfn "$PWD" /app
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn jinja2 python-multipart httpx itsdangerous passlib bcrypt
 
       - name: Run E2E & Security Autotests (app/test_site.py)
         env:
-          PYTHONPATH: app
+          PYTHONPATH: /app/app
         run: |
-          python3 app/test_site.py
+          python3 /app/app/test_site.py

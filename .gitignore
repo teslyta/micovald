@@ -9,3 +9,4 @@ backups/
 *.pem
 *.key
 .DS_Store
+mikovald_code_snapshot.txt

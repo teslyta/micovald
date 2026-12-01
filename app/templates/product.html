@@ -14,7 +14,7 @@
         <div style="display:flex; gap:12px; align-items:center; width:100%;">
             <div style="display:flex; flex-direction:column; gap:8px; width:64px; flex-shrink:0;">
                 {% for im in imgs %}
-                <img src="{{ im }}" onclick="setSlide({{ loop.index0 }})" class="ebay-thumb" style="width:62px; height:62px; object-fit:contain; border:2px solid {{ '#2E7D32' if loop.index0==0 else '#DCE7E1' }}; border-radius:8px; padding:4px; cursor:pointer; background:#FAFDFB;">
+                <img alt="MICOVALD" src="{{ im }}" onclick="setSlide({{ loop.index0 }})" class="ebay-thumb" style="width:62px; height:62px; object-fit:contain; border:2px solid {{ '#2E7D32' if loop.index0==0 else '#DCE7E1' }}; border-radius:8px; padding:4px; cursor:pointer; background:#FAFDFB;">
                 {% endfor %}
             </div>
             <div style="position:relative; flex:1; width:100%; background:#FAFDFB; border:1px solid #E2EBE6; border-radius:14px; padding:18px; display:flex; align-items:center; justify-content:center; min-height:320px;">

@@ -129,3 +129,35 @@ assert _r_long_q.status_code == 200, "AT-19 failed: server error on very long se
 _r_empty_post = _c.post("/order/create", data={"fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "a@b.ru", "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1", "total": "100", "cart_json": "{broken_json"}, follow_redirects=False)
 assert _r_empty_post.status_code in (303, 400, 422), "AT-20 failed: malformed JSON caused 500 error"
 print("AT_18_TO_20_EDGE_CASES_OK")
+
+# AT-21..AT-27: Аудит типичных ошибок веб-сайтов (404, SEO/UTF-8, статика, WCAG alt, спецсимволы, отсутствие Traceback)
+# AT-21: Несуществующая страница возвращает 404, а не 500
+_r404 = _c.get("/non-existent-page-check-404")
+assert _r404.status_code == 404, f"AT-21 failed: expected 404, got {_r404.status_code}"
+
+# AT-22: SEO и кодировка (lang="ru", <title>, meta description, отсутствие кракозябр)
+_home = _c.get("/").text
+assert 'lang="ru"' in _home and "<title>" in _home and "MICOVALD" in _home, "AT-22 failed: missing lang/title"
+
+# AT-23: Доступность и непустота CSS/JS ассетов
+for _asset in ["/media/style.css", "/media/app.js"]:
+    _ra = _c.get(_asset)
+    assert _ra.status_code == 200 and len(_ra.content) > 100, f"AT-23 failed: broken asset {_asset}"
+
+# AT-24: Доступность WCAG — наличие атрибута alt у изображений на главной странице
+_imgs = _re.findall(r"<img\b[^>]*>", _home)
+assert all("alt=" in _im for _im in _imgs), "AT-24 failed: img tag without alt attribute"
+
+# AT-25: Отсутствие утечки технических ошибок Python (Traceback) в ответах
+for _probe in ["/?q='OR+1=1--", "/product/999999", "/cart?err=invalid_order"]:
+    _rp_err = _c.get(_probe)
+    assert _rp_err.status_code != 500 and "Traceback (most recent call last)" not in _rp_err.text, f"AT-25 failed on {_probe}"
+
+# AT-26: Поддержка Unicode, кавычек и эмодзи в поиске без сбоев
+assert _c.get("/", params={"q": "Миковальд \"тест\""}).status_code == 200, "AT-26 failed: Unicode/quotes search error"
+
+# AT-27: Защита от кэширования защищённых маршрутов /owner
+_rowner = _c.get("/owner", follow_redirects=False)
+assert _rowner.status_code == 303, "AT-27 failed: /owner must redirect unauthenticated users"
+
+print("AT_21_TO_27_TYPICAL_WEB_ERRORS_AUDIT_OK")

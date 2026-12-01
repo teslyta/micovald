@@ -606,7 +606,7 @@ async def add_product_review(request: Request, pid: int, author: str = Form(...)
         return RedirectResponse(f"/product/{pid}?err=gibberish#reviews", 303)
     if check_stop_words(t_clean):
         return RedirectResponse(f"/product/{pid}?err=109fz#reviews", 303)
-    u = current_user(request)
+    u = get_user(request)
     op = pathlib.Path("data/orders.json")
     try:
         orders = json.loads(op.read_text(encoding="utf-8")) if op.exists() else []
@@ -621,7 +621,7 @@ async def add_product_review(request: Request, pid: int, author: str = Form(...)
 
 @app.post("/owner/review/delete/{rid}")
 async def delete_product_review(request: Request, rid: int, pid: int = Form(1)):
-    if not is_admin_user(current_user(request)):
+    if not is_admin_user(get_user(request)):
         return RedirectResponse("/login", 303)
     all_revs = [r for r in load_reviews() if int(r.get("id", 0)) != int(rid)]
     pathlib.Path("data/reviews.json").write_text(json.dumps(all_revs, ensure_ascii=False, indent=2), encoding="utf-8")

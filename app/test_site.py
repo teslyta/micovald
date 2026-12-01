@@ -203,3 +203,17 @@ _adm_ua_r = "Mozilla/5.0 (AdminRev)"
 _c.post(f"/owner/review/delete/{_test_rev['id']}", cookies={"user": sign_session("admin", _adm_ua_r)}, headers={"User-Agent": _adm_ua_r}, data={"pid": "1"})
 assert "Ольга Тест" not in _c.get("/product/1").text, "AT-35 failed: admin delete review failed"
 print("AT_35_REVIEW_PUBLISH_AND_ADMIN_DELETE_OK")
+
+# AT-36..AT-38: Автоматизированная проверка мобильной версии (Mobile Viewport, адаптивные стили CSS, рендеринг отзывов и корзины с мобильного User-Agent)
+_mob_ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+_r_mob_home = _c.get("/", headers={"User-Agent": _mob_ua})
+assert _r_mob_home.status_code == 200 and "viewport" in _r_mob_home.text and "width=device-width" in _r_mob_home.text, "AT-36 failed: mobile viewport meta missing"
+
+_css_txt = _c.get("/media/style.css").text
+assert "@media" in _css_txt and ("768px" in _css_txt or "600px" in _css_txt or "480px" in _css_txt), "AT-37 failed: responsive @media rules missing in style.css"
+
+for _mob_path, _marker in [("/product/1", 'id="reviews"'), ("/cart", 'id="addr-in"'), ("/farmers", "farmers")]:
+    _rm = _c.get(_mob_path, headers={"User-Agent": _mob_ua})
+    assert _rm.status_code == 200 and _marker in _rm.text, f"AT-38 failed: mobile page {_mob_path} missing {_marker}"
+
+print("AT_36_TO_38_MOBILE_VERSION_AND_RESPONSIVE_CHECKS_OK")

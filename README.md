@@ -25,9 +25,18 @@
 
 ### Мобильная версия (Смартфон)
 
-| Главная: акция сверху, сетка 2 в ряд | Карточка товара и чат | Корзина и адрес с кв. |
-| :---: | :---: | :---: |
-| ![Главная мобильная](docs/screenshots/01_mob_home.png?v=7) | ![Товар мобильная](docs/screenshots/02_mob_product_chat.png) | ![Корзина мобильная](docs/screenshots/03_mob_cart.png) |
+<table>
+  <tr>
+    <th align="center" width="33%">Главная: акция сверху, сетка 2 в ряд</th>
+    <th align="center" width="33%">Карточка товара и чат</th>
+    <th align="center" width="33%">Корзина и адрес с кв.</th>
+  </tr>
+  <tr>
+    <td valign="top" align="center"><img src="docs/screenshots/01_mob_home.png?v=8" alt="Главная мобильная"></td>
+    <td valign="top" align="center"><img src="docs/screenshots/02_mob_product_chat.png" alt="Товар мобильная"></td>
+    <td valign="top" align="center"><img src="docs/screenshots/03_mob_cart.png" alt="Корзина мобильная"></td>
+  </tr>
+</table>
 
 ---
 

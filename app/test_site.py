@@ -52,3 +52,32 @@ if __name__ == "__main__":
     run_tests()
 
 assert "mico_order_draft" in open("/app/media/app.js", encoding="utf-8").read(), "Draft persistence missing"
+
+
+# --- Расширенные проверки карточки товара, ссылок и UI-логики корзины/избранного ---
+import re as _re
+_c = TestClient(app)
+
+# 1. Проверка карточки товара: наличие изображения, описания, цены и доставки
+_rp = _c.get("/product/1")
+assert _rp.status_code == 200, "Product page failed"
+assert "<img" in _rp.text and "/media/" in _rp.text, "Product image missing"
+assert "Способ получения" in _rp.text and "₽" in _rp.text, "Product price or shipping missing"
+
+# 2. Автоматический краулер внутренних ссылок главной страницы (Link Checker: отсутствие 404/500)
+_rh = _c.get("/")
+_links = set(_re.findall(r'href="(/[^"#?]*)"', _rh.text))
+for _lnk in _links:
+    if _lnk.startswith("/owner") or _lnk == "/logout":
+        continue
+    _rl = _c.get(_lnk, follow_redirects=True)
+    assert _rl.status_code == 200, f"Broken internal link: {_lnk} -> {_rl.status_code}"
+
+# 3. Проверка страниц /favorites и /cart + наличие в JS обработчиков счётчиков корзины и избранного
+assert _c.get("/favorites").status_code == 200, "Favorites page failed"
+assert _c.get("/cart").status_code == 200, "Cart page failed"
+_js = open("/app/media/app.js", encoding="utf-8").read()
+_base_html = open("/app/templates/base.html", encoding="utf-8").read()
+assert "cart-count" in _base_html and "updCount" in _js and "ozon-qty-bar" in _js, "Dynamic cart counter logic missing"
+assert "hdr-fav-count" in _base_html and "syncFavs" in _base_html and "#DC2626" in _base_html, "Favorites heart & counter logic missing"
+print("EXTENDED_UI_AND_LINK_CHECKS_OK")

@@ -18,5 +18,11 @@ jobs:
         run: |
           mkdir -p data media/products
           cp -n integrations.example.txt integrations.txt || true
+          cat << 'JSON' > data/products.json
+          [
+            {"id": 1, "name": "Миковальд СП, комплект 10x10 г", "category": "Субстраты почвенные", "purpose": "Для почвы", "price": 2638, "stock": 15, "img": "/media/products/sample1.webp", "desc": "Почвенный биосубстрат для рассады и овощных культур."},
+            {"id": 2, "name": "Миковальд, набор №3 К и Т", "category": "Наборы и комплекты", "purpose": "Наборы и комплекты", "price": 2134, "stock": 10, "img": "/media/products/sample2.webp", "desc": "Комплексный набор субстратов для теплиц и открытого грунта."}
+          ]
+          JSON
           docker build -t micovald-ci .
           docker run --rm -v "$PWD/data:/app/data" -v "$PWD/media:/app/media" micovald-ci python3 /app/test_site.py

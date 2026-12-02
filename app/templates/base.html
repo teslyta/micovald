@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MICOVALD — почвенные биосубстраты для активизации полезной микрофлоры. Производство в Санкт-Петербурге, доставка по России.">
     <title>MICOVALD — Почвенные субстраты для активизации полезной микрофлоры</title>
     <link rel="stylesheet" href="/media/style.css?v=31">
 </head>
@@ -332,7 +333,7 @@ updCount(); syncCartBtns(); syncFavs();
     if (/(йцукен|цукенг|фывапр|ывапро|ячсмит|qwerty|asdfgh|zxcvbn)/.test(low)) return msgRu;
     if (/(.)\1{2,}/.test(low) || /(.{2,3})\1{2,}/.test(low)) return msgRu;
     let vowels = (low.match(/[аеёиоуыэюяaeiouy]/g) || []).length;
-    if (low.length >= 6 && (vowels / low.length < 0.16 || vowels / low.length > 0.78)) return msgRu;
+    if (low.length >= 12 && (vowels / low.length < 0.12 || vowels / low.length > 0.80)) return msgRu;
     if (low.length >= 10 && (new Set(low).size / low.length) < 0.28) return msgRu;
     return "";
   }

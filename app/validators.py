@@ -33,7 +33,7 @@ def is_gibberish_text(text: str, min_letters: int = 4) -> str:
     # 3. Проверка соотношения гласных (в нормальной речи 20%..70% гласных)
     vowels = sum(1 for ch in low if ch in "аеёиоуыэюяaeiouy")
     ratio = vowels / len(low)
-    if len(low) >= 6 and (ratio < 0.16 or ratio > 0.78):
+    if len(low) >= 12 and (ratio < 0.12 or ratio > 0.80):
         return "Введите осмысленный текст (нарушено соотношение гласных и согласных)"
     # 4. Проверка уникальности символов (например, 'цуцукц цукцкц уку' состоит всего из 3 букв)
     if len(low) >= 10 and (len(set(low)) / len(low)) < 0.28:

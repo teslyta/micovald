@@ -170,4 +170,7 @@ document.addEventListener('DOMContentLoaded', () => { syncFavs(); syncCartBtns()
   </div>
 </section>
 
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":{{ p.name|tojson }},"image":{{ p.img|tojson }},"description":{{ (p.desc or p.name)|tojson }},"brand":{"@type":"Brand","name":"MICOVALD"},"offers":{"@type":"Offer","priceCurrency":"RUB","price":{{ p.price }},"availability":"https://schema.org{{ 'InStock' if st_qty > 0 else 'OutOfStock' }}"}}
+</script>
 {% endblock %}

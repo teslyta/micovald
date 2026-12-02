@@ -70,6 +70,9 @@
 <script>
 const IS_AUTH = {{ 'true' if user else 'false' }};
 let items = JSON.parse(localStorage.getItem('mico_cart_final') || '[]').filter(x => x && x.name && x.price);
+if (location.search.includes('demo_cart=1') && (!items || !items.length)) {
+  items = [{id: '1:0', name: 'Миковальд СП (20 г • 2 шт.)', price: 450, qty: 3, stock: 25, checked: true}];
+}
 items.forEach(x => { if (x.checked === undefined) x.checked = true; if (!x.qty) x.qty = 1; });
 
 

@@ -364,3 +364,6 @@ print("AT_55_PRODUCT_QTY_TOTAL_SYNC_OK")
 _p56 = client.get(f"/product/{get_products()[0]['id']}").text
 assert 'id="prod-stock-line"' in _p56 and "(доступно " in _p56, "AT-56 FAIL"
 print("AT_56_DYNAMIC_REMAINING_STOCK_DISPLAY_OK")
+
+assert "onProdQtyInput(this)" in client.get(f"/product/{get_products()[0]['id']}").text and "setCartQty(" in client.get("/cart").text, "AT-57..58 FAIL"
+print("AT_57_TO_58_MANUAL_QTY_AND_CART_SUMMARY_OK")

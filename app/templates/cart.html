@@ -19,6 +19,15 @@
     </div>
     <div id="cart-list" data-auth="{{ 1 if user else 0 }}" data-promo-pct="{{ active_promo.discount if active_promo else 0 }}" data-promo-title="{{ active_promo.title if active_promo else '' }}" data-promo-cat="{{ active_promo.target_cat if active_promo else '' }}" data-prod-cats='{{ prod_cats_json | safe }}' style="font-size:14px; margin-bottom:14px;"></div>
 
+        <div id="cart-summary-top" style="background:#F8FAF9; border:1px solid #C6DDD0; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+        <div style="font-size:14px;">Товары: <b id="cart-raw">0</b> ₽ + Доставка: <b id="ship-cost">350 ₽</b></div>
+        <div id="disc-line" style="font-size:13px; color:#2E7D32; font-weight:600; margin:4px 0;"></div>
+        <div style="font-size:19px; font-weight:800; color:#133829; margin-top:6px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+            <span>Итого: <span id="cart-sum">0</span> ₽</span>
+            <span id="cart-sum-old" style="display:none; text-decoration:line-through; color:#9CA3AF; font-size:15px; font-weight:600;"></span>
+        </div>
+    </div>
+
     <form action="/order/create" method="post" onsubmit="return prepOrder()" novalidate style="background:#F3F6F4; padding:14px; border-radius:8px; display:flex; flex-direction:column; gap:12px;">
         <b style="color:#133829; font-size:15px;">📦 Доставка Почтой России</b>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -51,10 +60,7 @@
             </div>
         </div>
         <div style="border-top:1px solid #D1DDD6; padding-top:10px;">
-            <div style="font-size:14px;">Товары: <b id="cart-raw">0</b> ₽ + Доставка: <b id="ship-cost">350 ₽</b></div>
-            <div id="disc-line" style="font-size:13px; color:#2E7D32; font-weight:600; margin:4px 0;"></div>
-            <div style="font-size:19px; font-weight:800; color:#133829; margin:6px 0 10px;">Итого: <span id="cart-sum">0</span> ₽</div>
-            <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:10px 12px; font-size:12px; color:#1E3A8A; line-height:1.45;">
+            <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:10px 12px; font-size:12px; color:#1E3A8A; line-height:1.45; margin-bottom:10px;">
             <b>💳 Оплата заказа:</b> после подключения ЮKassa покупатель будет автоматически перенаправляться на страницу оплаты.
         </div>
         <button type="submit" class="btn-cart" style="background:#7C3AED;">💳 Оплатить через ЮMoney / ЮKassa</button>
@@ -188,14 +194,24 @@ function sync() {
         document.getElementById('disc-line').innerHTML = `<a href="/login" style="color:#2E7D32;">Войдите или зарегистрируйтесь</a> для скидки 5%`;
     }
     document.getElementById('cart-sum').innerText = total;
+    let oEl = document.getElementById('cart-sum-old');
+    if (oEl) { oEl.style.display = (disc > 0 && raw > 0) ? 'inline' : 'none'; oEl.innerText = (raw + sc) + ' ₽'; }
     document.getElementById('ord-total').value = total;
     document.getElementById('ord-summary').value = sel.map(i => `${i.name} (${i.qty} шт.)`).join(', ');
     if (document.getElementById('ord-cart-json')) document.getElementById('ord-cart-json').value = JSON.stringify(sel);
-    document.getElementById('cart-list').innerHTML = items.length ? items.map((i, idx) => `<div style="padding:10px 0; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between; gap:10px;"><label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;"><input type="checkbox" ${i.checked?'checked':''} onchange="items[${idx}].checked=this.checked;sync()"><span>${i.name}</span></label><div style="display:flex; align-items:center; gap:6px;"><button type="button" onclick="chQty(${idx},-1)" style="padding:2px 8px;">-</button><b>${i.qty}</b><button type="button" onclick="chQty(${idx},1)" style="padding:2px 8px;">+</button></div><b>${i.price * i.qty} ₽</b><button type="button" onclick="items.splice(${idx},1);sync()" style="background:none;border:none;cursor:pointer;font-size:15px;">🗑️</button></div>`).join('') : 'Корзина пуста. <a href="/">В каталог</a>';
+    document.getElementById('cart-list').innerHTML = items.length ? items.map((i, idx) => {
+        let cats = prodCats[String(i.id).split(":")[0]] || [];
+        let mP = promoPct > 0 && (!promoCat || cats.includes(promoCat));
+        let bP = IS_AUTH ? 5 : 0, pct = mP ? Math.max(promoPct, bP) : bP;
+        let rRaw = Number(i.price) * Number(i.qty), rFin = rRaw - Math.round(rRaw * pct / 100);
+        let pH = pct > 0 ? `<div style="text-align:right;white-space:nowrap;"><b style="color:#DC2626;">${rFin} ₽</b> <span style="text-decoration:line-through;color:#9CA3AF;font-size:12px;">${rRaw} ₽</span></div>` : `<b style="white-space:nowrap;">${rRaw} ₽</b>`;
+        return `<div style="padding:10px 0; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;"><label style="display:flex; align-items:center; gap:8px; flex:1; min-width:180px; cursor:pointer;"><input type="checkbox" ${i.checked?'checked':''} onchange="items[${idx}].checked=this.checked;sync()"><span>${i.name}</span></label><div style="display:inline-flex; align-items:center; border:1px solid #C6DDD0; border-radius:6px; overflow:hidden; background:#fff;"><button type="button" onclick="chQty(${idx},-1)" style="border:none;background:#F3F8F5;padding:4px 9px;font-weight:700;cursor:pointer;">−</button><input type="text" inputmode="numeric" value="${i.qty}" onchange="setCartQty(${idx},this.value)" style="width:42px;text-align:center;border:none;font-weight:700;font-size:13px;color:#133829;"><button type="button" onclick="chQty(${idx},1)" style="border:none;background:#F3F8F5;padding:4px 9px;font-weight:700;cursor:pointer;">+</button></div>${pH}<button type="button" onclick="items.splice(${idx},1);sync()" style="background:none;border:none;cursor:pointer;font-size:15px;">🗑️</button></div>`;
+    }).join('') : 'Корзина пуста. <a href="/">В каталог</a>';
 }
 function toggleAll(st) { items.forEach(i => i.checked = st); sync(); }
 function delSelected() { items = items.filter(i => !i.checked); sync(); }
-function chQty(idx, d) { let lim = items[idx].stock || 1; if (d > 0 && items[idx].qty >= lim) { alert("На складе доступно максимум " + lim + " шт."); return; } items[idx].qty += d; if (items[idx].qty <= 0) items.splice(idx, 1); sync(); }
+function chQty(idx, d) { let lim = Number(items[idx].stock || 1); if (d > 0 && items[idx].qty >= lim) { alert("На складе доступно максимум " + lim + " шт."); return; } items[idx].qty += d; if (items[idx].qty <= 0) items.splice(idx, 1); sync(); }
+function setCartQty(idx, val) { let lim = Number(items[idx].stock || 1), c = String(val||'').replace(/\D/g,''), v = c ? parseInt(c,10) : 1; if (v<=0){items.splice(idx,1);sync();return;} if (v>lim){v=lim;alert("На складе доступно максимум "+lim+" шт.");} items[idx].qty=v; sync(); }
 function prepOrder() {
     if (!items.some(i => i.checked)) { alert('Выберите хотя бы один товар!'); return false; }
     if (!checkAll()) return false;

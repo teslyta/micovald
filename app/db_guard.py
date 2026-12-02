@@ -1,5 +1,15 @@
-import json, os, tempfile
+import fcntl, json, os, tempfile
+from contextlib import contextmanager
 from pathlib import Path
+
+@contextmanager
+def file_lock(path: Path):
+    lp = path.with_suffix(path.suffix + ".lock")
+    lp.parent.mkdir(parents=True, exist_ok=True)
+    with open(lp, "w") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        try: yield
+        finally: fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
 
 def atomic_save(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)

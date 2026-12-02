@@ -73,9 +73,10 @@ def get_about() -> dict:
 def get_chat_actor(request: Request):
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
     if u: return u, False
-    gid = request.cookies.get("guest_chat_id", "")
+    raw_g = request.cookies.get("guest_chat_id", "")
+    gid = verify_session(raw_g, request.headers.get("user-agent", "")) if "." in raw_g else ""
     if not gid or not gid.startswith("Guest_"):
-        gid = "Guest_" + uuid.uuid4().hex[:6].upper()
+        gid = "Guest_" + uuid.uuid4().hex[:8].upper()
     return gid, True
 
 
@@ -149,7 +150,7 @@ async def login_p(request: Request, err: str = ""):
 
 @app.post("/api/send-login-2fa")
 async def api_send_2fa(request: Request, login: str = Form(...), password: str = Form(...), cap_ans: str = Form(""), cap_sig: str = Form(""), website_url: str = Form(""), prefer: str = Form("auto")):
-    ip = request.client.host if request.client else "local"
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "local"))
     if website_url or not check_rate_limit(ip): return {"ok": False, "msg": "Превышен лимит попыток или сработала защита от ботов"}
     raw_cap = verify_session(cap_sig)
     parts = raw_cap.split(":")
@@ -196,7 +197,7 @@ async def save_prof(request: Request, fio: str = Form(""), email: str = Form(...
 
 @app.post("/login")
 async def do_login(request: Request, login: str = Form(...), password: str = Form(...), otp: str = Form("")):
-    ip = request.client.host if request.client else "local"
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "local"))
     if not check_rate_limit(ip): return RedirectResponse("/login?err=limit", 303)
     l = login.strip()
     u = load_users().get(l)
@@ -252,19 +253,30 @@ async def ch_pass(request: Request, new_password: str = Form(...), otp: str = Fo
 async def order_get_redir(): return RedirectResponse("/cart", 303)
 
 @app.post("/order/create")
-async def create_order(request: Request, fio: str = Form(...), phone: str = Form(...), email: str = Form(...), zip_code: str = Form(...), address: str = Form(...), total: int = Form(...), summary: str = Form(...), cart_json: str = Form("[]")):
-
+async def create_order(request: Request, fio: str = Form(...), phone: str = Form(...), email: str = Form(...), zip_code: str = Form(...), address: str = Form(...), delivery_type: str = Form("pochta"), total: int = Form(0), summary: str = Form(""), cart_json: str = Form("[]")):
     try:
         _c_items = json.loads(cart_json or "[]")
-        if len(str(cart_json)) > 15000 or int(total) <= 0 or not isinstance(_c_items, list) or len(_c_items) == 0 or any(not isinstance(x, dict) or int(x.get("id", 0)) <= 0 or int(x.get("qty", 0)) <= 0 or int(x.get("qty", 0)) > 1000 for x in _c_items):
+        if len(str(cart_json)) > 15000 or not isinstance(_c_items, list) or not _c_items or any(not isinstance(x, dict) or int(x.get("id", 0)) <= 0 or int(x.get("qty", 0)) <= 0 or int(x.get("qty", 0)) > 1000 for x in _c_items):
             return RedirectResponse("/cart?err=invalid_order", 303)
     except Exception:
         return RedirectResponse("/cart?err=invalid_order", 303)
     err = validate_order_data(fio, phone, zip_code, address)
     if "@" not in email: err = "Укажите корректный Email для получения чека"
-    if total <= 0 or err: return RedirectResponse(f"/cart?err={urllib.parse.quote(err or 'Корзина пуста')}", 303)
-    u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", "")) or "Гость"
-    oid = add_order(fio.strip(), phone.strip(), email.strip(), zip_code.strip(), address.strip(), total, summary, "[]", u)
+    if err: return RedirectResponse(f"/cart?err={urllib.parse.quote(err)}", 303)
+    from store import reserve_stock
+    ok_st, st_err, resolved = reserve_stock(_c_items)
+    if not ok_st: return RedirectResponse(f"/cart?err={urllib.parse.quote(st_err)}", 303)
+    u_auth = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
+    promo = get_active_promo()
+    p_pct = int(promo.get("discount", 0)) if promo else 0
+    p_cat = (promo.get("target_cat") or "") if promo else ""
+    base_pct = 5 if u_auth else 0
+    raw_sum = sum(r["price"] * r["qty"] for r in resolved)
+    disc_sum = sum(round(r["price"] * r["qty"] * (max(p_pct, base_pct) if (p_pct > 0 and (not p_cat or p_cat in (r["cat"], r["purp"]))) else base_pct) / 100) for r in resolved)
+    ship_cost = 0 if delivery_type == "pickup" else (400 if delivery_type == "cdek" else 350)
+    srv_total = max(1, raw_sum - disc_sum + ship_cost)
+    srv_sum = ", ".join(f"{r['name']} ({r['qty']} шт.)" for r in resolved)
+    oid = add_order(fio.strip(), phone.strip(), email.strip(), zip_code.strip(), address.strip(), srv_total, srv_sum, json.dumps(resolved, ensure_ascii=False), u_auth or "Гость")
     return RedirectResponse(f"/cart?ordered=1&oid={oid or ''}", 303)
 
 @app.post("/account/cancel-order/{oid}")
@@ -642,7 +654,7 @@ async def chat_page(request: Request, prod: str = ""):
     if is_admin_user(u_chk): return RedirectResponse("/owner?tab=chats&msg=1", 303)
     actor, is_guest = get_chat_actor(request)
     resp = templates.TemplateResponse(request, "chat.html", ctx(request, messages=get_user_chat(actor, mark_read=True), prod_q=prod))
-    if is_guest: resp.set_cookie("guest_chat_id", actor, max_age=86400*30, httponly=True, samesite="lax")
+    if is_guest: resp.set_cookie("guest_chat_id", sign_session(actor, request.headers.get("user-agent", "")), max_age=86400*30, httponly=True, samesite="lax")
     return resp
 
 @app.post("/chat/send")
@@ -661,7 +673,7 @@ async def chat_send(request: Request, text: str = Form(...), prod_name: str = Fo
     sep = "&" if "?" in ref else "?"
     if "chat_open=1" not in ref and "/chat" not in ref: ref = f"{ref}{sep}chat_open=1"
     resp = RedirectResponse(ref, 303)
-    if is_guest: resp.set_cookie("guest_chat_id", actor, max_age=86400*30, httponly=True, samesite="lax")
+    if is_guest: resp.set_cookie("guest_chat_id", sign_session(actor, request.headers.get("user-agent", "")), max_age=86400*30, httponly=True, samesite="lax")
     return resp
 
 @app.post("/owner/chat-reply")

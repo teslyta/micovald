@@ -1,4 +1,6 @@
 micovald.ru, www.micovald.ru {
+    @forbidden_files path_regexp ^/(\.|data/|backups/|app/|integrations|.*\.(py|json|log|bak|sh|env)$)
+    respond @forbidden_files 403
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Frame-Options "DENY"

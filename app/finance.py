@@ -71,6 +71,8 @@ def refund_order(oid: int):
 def delete_record(oid: int):
     save_records([r for r in get_records() if r.get("id") != oid])
 
+def _csv_safe(v): s = str(v or ''); return ("'" + s) if s and s[0] in ('=','+','-','@','\t','\r') else s
+
 def export_kudir_csv() -> str:
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
@@ -84,10 +86,10 @@ def export_kudir_csv() -> str:
             if st == "Возврат (отменён)":
                 s_in -= r["amount"]; w.writerow([idx, f"От {r['date'][:10]} № {r['id']}-В", f"Возврат по заказу №{r['id']}", -r["amount"], 0]); idx += 1
             else:
-                s_in += r["amount"]; w.writerow([idx, f"От {r['date'][:10]} № {r['id']}", f"Реализация: {r['note']} ({r.get('fio','')})", r["amount"], 0]); idx += 1
+                s_in += r["amount"]; w.writerow([idx, f"От {r['date'][:10]} № {r['id']}", _csv_safe(f"Реализация: {r['note']} ({r.get('fio','')})"), r["amount"], 0]); idx += 1
                 if r.get("fio"): s_out += 350; w.writerow([idx, f"От {r['date'][:10]} № {r['id']}-П", f"Почтовые расходы по заказу №{r['id']}", 0, 350]); idx += 1
         elif r["type"] == "Расход":
-            s_out += r["amount"]; w.writerow([idx, f"От {r['date'][:10]} № {r['id']}", r["note"], 0, r["amount"]]); idx += 1
+            s_out += r["amount"]; w.writerow([idx, f"От {r['date'][:10]} № {r['id']}", _csv_safe(r["note"]), 0, r["amount"]]); idx += 1
     w.writerow([])
     w.writerow(["", "", "ИТОГО ДОХОДОВ И РАСХОДОВ:", s_in, s_out])
     w.writerow(["", "", "Налоговая база (УСН 15%):", max(0, s_in - s_out), ""])

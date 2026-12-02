@@ -1,3 +1,4 @@
+import pathlib
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning, module="fastapi.testclient")
 import time, statistics
@@ -113,6 +114,43 @@ def run_security_tests():
         "total": "1000", "cart_json": "[" + ("{\"id\":1,\"qty\":1}," * 1000) + "]"
     }, follow_redirects=False)
     assert r_dos.status_code in (303, 400, 413, 422), "SEC-12 FAIL: Oversized payload not blocked"
+
+    
+    # SEC-13: Server-side Price Tampering
+    from store import get_products, PROD_FILE
+    from db_guard import atomic_save
+    from finance import get_records, save_records, export_kudir_csv, add_manual, delete_record
+    pb = get_products()
+    try:
+        r13 = client.post("/order/create", data={"fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "b@example.com", "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1", "delivery_type": "pochta", "total": "1", "cart_json": '[{"id": 1, "qty": 1}]'}, follow_redirects=False)
+        assert r13.status_code == 303 and "ordered=1" in r13.headers.get("location", ""), "SEC-13 FAIL"
+        recs = get_records()
+        assert recs[0]["amount"] == int(pb[0]["price"]) + 350, "SEC-13 FAIL: Price tampered"
+        save_records([r for r in recs if r.get("id") != recs[0]["id"]])
+    finally:
+        atomic_save(PROD_FILE, pb)
+
+    # SEC-14: Race Condition & Stock lock
+    pr = get_products()
+    try:
+        pr[0]["stock"] = 1
+        atomic_save(PROD_FILE, pr)
+        def buy(_): return client.post("/order/create", data={"fio": "Петров Петр", "phone": "+7 (999) 222-33-44", "email": "race@example.com", "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 2", "delivery_type": "pickup", "total": "9999", "cart_json": '[{"id": 1, "qty": 1}]'}, follow_redirects=False).headers.get("location", "")
+        with ThreadPoolExecutor(max_workers=5) as ex: locs = list(ex.map(buy, range(5)))
+        assert sum(1 for l in locs if "ordered=1" in l) == 1, "SEC-14 FAIL: Race condition"
+        assert int(next(x for x in get_products() if x["id"] == 1)["stock"]) == 0, "SEC-14 FAIL: Negative stock"
+        save_records([r for r in get_records() if r.get("email") != "race@example.com"])
+    finally:
+        atomic_save(PROD_FILE, pb)
+
+    # SEC-15..17: Signed Guest Chat, CSV Escape, Caddyfile.prod
+    assert "." in client.get("/chat").cookies.get("guest_chat_id", ""), "SEC-15 FAIL"
+    add_manual("Расход", 100, "=cmd|'/C calc'!A0")
+    assert "'=cmd|" in export_kudir_csv(), "SEC-16 FAIL"
+    for r in get_records():
+        if r.get("note") == "=cmd|'/C calc'!A0": delete_record(r["id"])
+    cp = pathlib.Path("/app/../Caddyfile.prod")
+    if cp.exists(): assert "@forbidden_files" in cp.read_text(encoding="utf-8"), "SEC-17 FAIL"
 
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10 & 2025-2026 Threats: SEC-01 .. SEC-10)!")
 def run_load_tests(total_requests=200, concurrency=20):

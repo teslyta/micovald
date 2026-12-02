@@ -1,6 +1,6 @@
 import json, urllib.request
 from pathlib import Path
-from db_guard import atomic_save, clean_str
+from db_guard import atomic_save, clean_str, file_lock
 
 DATA_DIR = Path("/app/data")
 PROD_FILE = DATA_DIR / "products.json"
@@ -93,3 +93,18 @@ def get_products() -> list:
     if not PROD_FILE.exists():
         atomic_save(PROD_FILE, INIT_PRODUCTS)
     return json.loads(PROD_FILE.read_text(encoding="utf-8"))
+
+def reserve_stock(cart_items: list) -> tuple[bool, str, list]:
+    with file_lock(PROD_FILE):
+        prods = {int(x["id"]): x for x in get_products()}
+        res = []
+        for it in cart_items:
+            pid, qty = int(it.get("id", 0)), int(it.get("qty", 0))
+            p = prods.get(pid)
+            if not p or qty <= 0: return False, "Товар не найден", []
+            av = int(p.get("stock", 1))
+            if av < qty: return False, f"На складе доступно: {av} шт.", []
+            res.append({"id": pid, "name": p["name"], "price": int(p["price"]), "qty": qty, "cat": p.get("cat", ""), "purp": p.get("purp", "")})
+        for r in res: prods[r["id"]]["stock"] = int(prods[r["id"]].get("stock", 1)) - r["qty"]
+        atomic_save(PROD_FILE, list(prods.values()))
+        return True, "", res

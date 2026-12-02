@@ -1,6 +1,8 @@
 # MICOVALD — Веб-платформа интернет-магазина и управления продажами
 
-https://github.com
+https://github.comdemo_micovald.mp4
+
+
 
 
 

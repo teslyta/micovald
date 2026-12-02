@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     ports:
       - "8888:443"
-      - "8889:80"
+      # - "8889:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./media:/srv/media:ro

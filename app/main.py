@@ -903,7 +903,7 @@ def _render_catalog_pdf_bytes(prods_list, edition_label: str) -> bytes:
         d = ImageDraw.Draw(pg)
         d.rectangle([0, 0, W, 118], fill="#133829")
         d.text((44, 20), f"MICOVALD — Каталог продукции ({edition_label})", fill="#FFFFFF", font=f_hdr)
-        d.text((44, 66), "Производитель: Вера (г. Санкт-Петербург)  •  Сообщество ВКонтакте: https://vk.ru", fill="#C6DDD0", font=f_sub)
+        d.text((44, 66), f"Производитель: Вера (г. Санкт-Петербург)  •  Сообщество ВКонтакте: {get_vk_url()}", fill="#C6DDD0", font=f_sub)
         d.text((44, H - 42), "Продукция не относится к пестицидам и агрохимикатам (109-ФЗ). Актуальный заказ онлайн на сайте MICOVALD.", fill="#6B7280", font=f_txt)
         return pg, d
 

@@ -1,0 +1,20 @@
+=== СНИМОК РАБОЧЕЙ ВЕРСИИ MICOVALD v1.2 НА КОНЕЦ ДНЯ (02.12.2026) ===
+Статус: Стабильная рабочая версия (все 85 автотестов и проверок безопасности пройдены).
+Локальный URL: http://127.0.0.1:8889 (HTTPS: https://127.0.0.1:8888)
+Репозиторий GitHub: https://github.com
+
+Команды для работы завтра (выполнять в ~/mikovald):
+1. Запуск и проверка:        ./start.sh
+2. Пересборка после правок:  docker compose up -d --build web
+3. Тесты функционала и QA:   docker compose exec -T web python3 /app/test_site.py
+4. Тесты безопасности/нагр.: docker compose exec -T web python3 /app/test_security_and_load.py
+5. Сохранение и пуш в Git:   ./save.sh "описание"
+6. Закрытие дня + PDF-отчёт: ./end_of_day.sh
+7. Деплой на боевой сервер:  ./pack_for_prod.sh  -->  ./deploy_prod.sh
+
+Актуальные отчёты и документация в репозитории:
+- report/MICOVALD_Showcase_2026-12-02.pdf (и report/MICOVALD_Showcase.pdf)
+- report/MICOVALD_Comparison_2026-12-02.pdf
+- docs/PROJECT_HANDOFF_AND_SCRIPTS.txt
+- docs/DAY_6_SUMMARY_AND_NEXT_SESSION.txt
+- DEPLOY_AND_OWNER_GUIDE.md

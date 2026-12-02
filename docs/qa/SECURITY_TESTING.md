@@ -48,3 +48,14 @@
 | Безопасность OWASP Top 10 | `SEC-01..SEC-17` | 17 | **100%** |
 | Нагрузочное тестирование | `run_load_tests` (200 reqs / 20 threads) | 4 | **100%** |
 | **Итого по проекту** | **Обязательный прогон в `start.sh` перед деплоем** | **60 проверок** | **~96.6%** |
+
+---
+
+## 4. Аудит архитектуры, Event Loop и DevOps (`OPS-01..OPS-04`)
+
+| ID | Проверка | Реализация | Статус |
+| :--- | :--- | :--- | :---: |
+| **OPS-01** | Non-root Container (`Dockerfile`) | Запуск FastAPI от непривилегированного пользователя `USER appuser` (UID 1000) | ✅ PASS |
+| **OPS-02** | Container Healthcheck | Автопроверка жизнеспособности контейнера `web` каждые 30с и `service_healthy` | ✅ PASS |
+| **OPS-03** | Production Media Routing | Монтирование `./media:/srv/media:ro` в `caddy` для отдачи фото без 404 | ✅ PASS |
+| **OPS-04** | Non-blocking Event Loop | Фоновые потоки (`threading.Thread`) для SMTP/SMS и threadpool для внешних API | ✅ PASS |

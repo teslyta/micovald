@@ -152,6 +152,17 @@ def run_security_tests():
     cp = pathlib.Path("/app/../Caddyfile.prod")
     if cp.exists(): assert "@forbidden_files" in cp.read_text(encoding="utf-8"), "SEC-17 FAIL"
 
+    
+    # OPS-01..04: Docker Hardening (non-root USER, HEALTHCHECK, media volume) & Non-blocking Event Loop
+    df_txt = pathlib.Path("/app/../Dockerfile").read_text(encoding="utf-8") if pathlib.Path("/app/../Dockerfile").exists() else ""
+    if df_txt: assert "USER appuser" in df_txt, "OPS-01 FAIL: Dockerfile runs as root"
+    dc_txt = pathlib.Path("/app/../docker-compose.yml").read_text(encoding="utf-8") if pathlib.Path("/app/../docker-compose.yml").exists() else ""
+    if dc_txt:
+        assert "healthcheck:" in dc_txt, "OPS-02 FAIL: HEALTHCHECK missing in docker-compose.yml"
+        assert "./media:/srv/media:ro" in dc_txt, "OPS-03 FAIL: /srv/media volume missing for Caddy"
+    not_txt = pathlib.Path("/app/notifier.py").read_text(encoding="utf-8")
+    assert "threading.Thread" in not_txt, "OPS-04 FAIL: Blocking SMTP/SMS in Event Loop"
+
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10 & 2025-2026 Threats: SEC-01 .. SEC-10)!")
 def run_load_tests(total_requests=200, concurrency=20):
     endpoints = ["/", "/product/1", "/api/check-zip?z=195112", "/api/addr-suggest?z=195112&q=Заневский"]

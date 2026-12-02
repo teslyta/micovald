@@ -1,5 +1,7 @@
 FROM python:3.12-slim
+RUN useradd -m -u 1000 appuser
 WORKDIR /app
 RUN pip install --no-cache-dir fastapi uvicorn jinja2 python-multipart httpx pyotp qrcode pillow
-COPY ./app /app
+COPY --chown=appuser:appuser ./app /app
+USER appuser
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

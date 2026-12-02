@@ -468,7 +468,7 @@ async def clear_test_data(request: Request):
 
 
 @app.post("/api/spellcheck")
-async def api_spellcheck(request: Request, text: str = Form("")):
+def api_spellcheck(request: Request, text: str = Form("")):
     import urllib.request, urllib.parse
     clean_t = re.sub(r"<[^>]+>", " ", text or "").strip()
     if not clean_t:
@@ -533,7 +533,7 @@ async def api_check_zip(z: str = "", country: str = ""):
     return {"valid": False, "status": "bad", "country": "", "msg": "⚠ Некорректный формат индекса (6 цифр для РФ/СНГ или 4–10 символов для заграницы)"}
 
 @app.get("/api/addr-suggest")
-async def addr_suggest(q: str = ""):
+def addr_suggest(q: str = ""):
     q = q.strip()
     if len(q) < 4: return []
     try:
@@ -696,7 +696,7 @@ async def owner_chat_delete(request: Request, target_user: str = Form(...)):
     return RedirectResponse("/owner?tab=chats&msg=1", 303)
 
 @app.get("/api/suggest-addr")
-async def api_suggest_addr(q: str = "", zip_code: str = ""):
+def api_suggest_addr(q: str = "", zip_code: str = ""):
     import urllib.request, urllib.parse, re as _re
     raw_q = q.strip()
     s = _re.sub(r'(?:^|\s)(?:г\.|гор\.|п\.|пос\.|ул\.|улица|пр\.|пр-т|проспект|ш\.|шоссе|д\.|дом|к\.|корп\.|стр\.|литера)(?=\s|$)', ' ', raw_q.replace(',', ' '), flags=_re.I)

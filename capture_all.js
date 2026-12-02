@@ -5,10 +5,23 @@ const { execSync } = require('child_process');
   const BASE = 'http://127.0.0.1:8889';
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] });
 
-  const cleanOverlays = async (p) => {
-    await p.evaluate(() => {
-      
-    });
+  const cleanOverlays = async (p, showBadge = false) => {
+    await p.evaluate((sb) => {
+      document.body.style.position = 'relative';
+      let btn = document.querySelector('button[aria-label="Чат"]');
+      if (btn) {
+        btn.style.setProperty('position', 'absolute', 'important');
+        btn.style.setProperty('right', '20px', 'important');
+        btn.style.setProperty('bottom', '20px', 'important');
+        if (sb && !btn.querySelector('.demo-chat-badge')) {
+          let b = document.createElement('span');
+          b.className = 'demo-chat-badge';
+          b.innerText = '1';
+          b.style.cssText = 'position:absolute;top:-4px;right:-4px;background:#DC2626;color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;';
+          btn.appendChild(b);
+        }
+      }
+    }, showBadge);
   };
 
   // 1. ПК (1366x900)
@@ -17,7 +30,7 @@ const { execSync } = require('child_process');
 
   await page.goto(BASE + '/?demo_showcase=1', { waitUntil: 'networkidle' });
   await page.waitForTimeout(500);
-  await cleanOverlays(page);
+  await cleanOverlays(page, true);
   await page.screenshot({ fullPage: true, path: 'docs/screenshots/01_pc_home.png' });
 
   const firstHref = await page.locator('a.prod-link').first().getAttribute('href');

@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -e
+echo "=== 0/4: Пересборка и перезапуск Docker-контейнера ==="
+docker compose up -d --build web
+sleep 3
 echo "=== 1/4: Запуск 85 автотестов и аудита безопасности ==="
 docker compose exec -T web python3 /app/test_site.py
 docker compose exec -T web python3 /app/test_security_and_load.py

@@ -49,7 +49,7 @@ def make_single_page(title, subtitle, summary_title, summary_bullets, img_path, 
         x_centered = (W - nw) // 2
         pg.paste(im, (x_centered, y_img))
 
-    d.text((48, H - 38), f"MICOVALD v1.2 • Автор и архитектор: Сивкова Ольга • Сообщество ВК: https://vk.ru • {today_str}", fill="#6B7280", font=f_txt)
+    d.text((48, H - 38), f"MICOVALD v1.2 • Автор и архитектор: Сивкова Ольга • Сообщество ВК: https://vk.ru/gliover • {today_str}", fill="#6B7280", font=f_txt)
     return pg
 
 p1 = make_single_page(
@@ -97,7 +97,7 @@ p4 = make_single_page(
     "Состав сгенерированного прайс-листа MICOVALD_Catalog_Actual.pdf:",
     [
         "Каждая карточка содержит актуальное фото упаковки, категорию, назначение, все фасовки, цены и точные остатки на складе.",
-        "Выводится полное описание без обрезания, блок характеристик и прямая ссылка на сообщество ВКонтакте: https://vk.ru.",
+        "Выводится полное описание без обрезания, блок характеристик и прямая ссылка на сообщество ВКонтакте: https://vk.ru/gliover.",
         "Открывается в новой вкладке браузера (inline) и доступен для мгновенной печати или пересылки снабженцам."
     ],
     "docs/screenshots/09_pc_catalog_pdf.png",
@@ -146,7 +146,7 @@ def make_mobile_pair_page(title, subtitle, summary_title, summary_bullets, left_
             ratio = min(520 / im.width, (H - y_mob - 92) / im.height)
             im = im.resize((int(im.width * ratio), int(im.height * ratio)), Image.Resampling.LANCZOS)
             pg.paste(im, (xp, y_mob + 36))
-    d.text((48, H - 38), f"MICOVALD v1.2 • Автор и архитектор: Сивкова Ольга • Сообщество ВК: https://vk.ru • {today_str}", fill="#6B7280", font=f_txt)
+    d.text((48, H - 38), f"MICOVALD v1.2 • Автор и архитектор: Сивкова Ольга • Сообщество ВК: https://vk.ru/gliover • {today_str}", fill="#6B7280", font=f_txt)
     return pg
 
 p7 = make_mobile_pair_page(

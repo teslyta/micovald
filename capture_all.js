@@ -85,23 +85,29 @@ const { execSync } = require('child_process');
   await cleanOverlays(page);
   await page.screenshot({ fullPage: true, path: 'docs/screenshots/07_pc_adm_stock.png' });
 
-  // 2. Мобильная версия (390x920)
+  // 2. Мобильная версия (390x920, полный захват с подвалом)
   const mctx = await browser.newContext({ viewport: { width: 390, height: 920 }, isMobile: true, ignoreHTTPSErrors: true });
   const mpage = await mctx.newPage();
+
   await mpage.goto(BASE + '/?demo_showcase=1', { waitUntil: 'networkidle' });
   await mpage.waitForTimeout(500);
   await cleanOverlays(mpage, true);
-  await mpage.screenshot({ path: 'docs/screenshots/01_mob_home_v2.png' });
+  await mpage.screenshot({ fullPage: true, path: 'docs/screenshots/01_mob_home_v2.png' });
 
   await mpage.goto(BASE + (firstHref || '/product/1'), { waitUntil: 'networkidle' });
   await mpage.waitForTimeout(400);
   await cleanOverlays(mpage);
-  await mpage.screenshot({ path: 'docs/screenshots/02_mob_product_chat.png' });
+  await mpage.screenshot({ fullPage: true, path: 'docs/screenshots/02_mob_product_chat.png' });
 
   await mpage.goto(BASE + '/cart?demo_cart=1', { waitUntil: 'networkidle' });
   await mpage.waitForTimeout(400);
   await cleanOverlays(mpage);
-  await mpage.screenshot({ path: 'docs/screenshots/03_mob_cart.png' });
+  await mpage.screenshot({ fullPage: true, path: 'docs/screenshots/03_mob_cart.png' });
+
+  await mpage.goto(BASE + '/farmers', { waitUntil: 'networkidle' });
+  await mpage.waitForTimeout(400);
+  await cleanOverlays(mpage);
+  await mpage.screenshot({ fullPage: true, path: 'docs/screenshots/04_mob_farmers.png' });
 
   await browser.close();
   console.log('ALL_12_SCREENSHOTS_CAPTURED_OK');

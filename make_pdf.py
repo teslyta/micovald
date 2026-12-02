@@ -105,7 +105,7 @@ p4 = make_single_page(
 )
 
 p5 = make_single_page(
-    "5. Кабинет владельца (/owner): Складской отчёт по фасовкам и весу",
+    "5. Кабинет владельца: Складской отчёт по фасовкам и весу",
     "Детализированный учёт остатков в упаковках, граммах и килограммах + CSV-экспорт",
     "Краткая справка по складскому учёту:",
     [
@@ -114,11 +114,11 @@ p5 = make_single_page(
         "Доступ в кабинет защищён паролем, капчей, 2FA (Email/SMS) и привязкой сессии к IP и User-Agent."
     ],
     "docs/screenshots/07_pc_adm_stock.png",
-    "Складской отчёт по фасовкам и общему весу (/owner?tab=stock):"
+    "Складской отчёт по фасовкам и общему весу:"
 )
 
 p6 = make_single_page(
-    "6. Кабинет владельца (/owner): Управление заказами и КУДиР ФНС",
+    "6. Кабинет владельца: Управление заказами и КУДиР ФНС",
     "Статусы заказов, трек-номера Почты России/СДЭК и книга учёта доходов и расходов",
     "Краткая справка по заказам и налоговому учёту:",
     [
@@ -127,29 +127,52 @@ p6 = make_single_page(
         "Все действия администратора и изменения цен фиксируются в защищённом журнале аудита."
     ],
     "docs/screenshots/06_pc_adm_orders.png",
-    "Управление заказами и книга учёта доходов и расходов КУДиР (/owner?tab=orders):"
+    "Управление заказами и книга учёта доходов и расходов КУДиР:"
 )
 
-p7 = Image.new("RGB", (W, H), "#FFFFFF")
-d7 = ImageDraw.Draw(p7)
-d7.rectangle([0, 0, W, 122], fill="#133829")
-d7.text((48, 24), "7. Адаптивная мобильная версия (Смартфон 390×920)", fill="#FFFFFF", font=f_title)
-d7.text((48, 70), "Полная функциональность каталога, карточки товара и корзины на мобильных устройствах", fill="#C6DDD0", font=f_sub)
-y_mob = draw_summary_box(d7, 140, "Итоги QA-аудита мобильной версии и итоговая сводка проекта:", [
-    "Шапка, навигация, 2-колоночная сетка товаров, выбор фасовок, ручной ввод qty и корзина адаптированы под экраны от 360 px.",
-    "Автоматизированный комплекс из 90 проверок (AT-01..65 + SEC-01..20 + OPS-01..04 + PERF-01) подтверждает готовность к продакшену.",
-    "Автономный пакет ~/micovald_prod разворачивается на боевом сервере одной командой ./start_prod.sh на портах 80/443."
-])
-for idx, (pth, cap) in enumerate([("docs/screenshots/01_mob_home_v2.png", "Главная (Mobile)"), ("docs/screenshots/02_mob_product_chat.png", "Товар (Mobile)"), ("docs/screenshots/03_mob_cart.png", "Корзина (Mobile)")]):
-    xp = 48 + idx * 390
-    d7.text((xp, y_mob + 6), cap, fill="#133829", font=f_sec)
-    if pathlib.Path(pth).exists():
-        im = Image.open(pth).convert("RGB")
-        ratio = min(350 / im.width, (H - y_mob - 95) / im.height)
-        im = im.resize((int(im.width * ratio), int(im.height * ratio)), Image.Resampling.LANCZOS)
-        p7.paste(im, (xp, y_mob + 40))
-d7.text((48, H - 38), f"MICOVALD v1.2 • Автор и архитектор: Сивкова Ольга • Сообщество ВК: https://vk.ru • {today_str}", fill="#6B7280", font=f_txt)
+def make_mobile_pair_page(title, subtitle, summary_title, summary_bullets, left_item, right_item):
+    pg = Image.new("RGB", (W, H), "#FFFFFF")
+    d = ImageDraw.Draw(pg)
+    d.rectangle([0, 0, W, 122], fill="#133829")
+    d.text((48, 24), title, fill="#FFFFFF", font=f_title)
+    d.text((48, 70), subtitle, fill="#C6DDD0", font=f_sub)
+    y_mob = draw_summary_box(d, 140, summary_title, summary_bullets)
+    for idx, (pth, cap) in enumerate([left_item, right_item]):
+        xp = 68 + idx * 570
+        d.text((xp, y_mob + 4), cap, fill="#133829", font=f_sec)
+        p = pathlib.Path(pth)
+        if p.exists():
+            im = Image.open(p).convert("RGB")
+            ratio = min(520 / im.width, (H - y_mob - 92) / im.height)
+            im = im.resize((int(im.width * ratio), int(im.height * ratio)), Image.Resampling.LANCZOS)
+            pg.paste(im, (xp, y_mob + 36))
+    d.text((48, H - 38), f"MICOVALD v1.2 • Автор и архитектор: Сивкова Ольга • Сообщество ВК: https://vk.ru • {today_str}", fill="#6B7280", font=f_txt)
+    return pg
 
-p1.save(out, "PDF", resolution=150.0, save_all=True, append_images=[p2, p3, p4, p5, p6, p7])
+p7 = make_mobile_pair_page(
+    "7. Мобильная версия: Главная витрина и Карточка товара",
+    "Адаптивный интерфейс для смартфонов (390×920, полный экран с подвалом)",
+    "Краткая справка по мобильной витрине и карточке товара:",
+    [
+        "Шапка, поиск, меню, портрет основателя Веры, 2-колоночный каталог и подвал корректно отображаются на экранах от 360 px.",
+        "В карточке товара на смартфоне доступны выбор фасовок, ручной ввод количества, 4 информационные вкладки и подвал сайта."
+    ],
+    ("docs/screenshots/01_mob_home_v2.png", "Главная витрина (Смартфон, с подвалом)"),
+    ("docs/screenshots/02_mob_product_chat.png", "Карточка товара (Смартфон, с подвалом)")
+)
+
+p8 = make_mobile_pair_page(
+    "8. Мобильная версия: Корзина и Раздел «Для фермеров»",
+    "Оформление заказа, B2B-заявка и скачивание PDF-каталогов со смартфона",
+    "Итоги QA-аудита мобильной версии и готовности к продакшену:",
+    [
+        "В мобильной корзине доступны ручной ввод количества, расчёт стоимости и доставка Почтой России с автоподстановкой города.",
+        "На странице «Для фермеров» со смартфона доступны оптовая заявка и открытие обоих PDF-каталогов; пройдено 90 автотестов (~98.8%)."
+    ],
+    ("docs/screenshots/03_mob_cart.png", "Корзина покупателя (Смартфон, с подвалом)"),
+    ("docs/screenshots/04_mob_farmers.png", "Раздел «Для фермеров» (Смартфон, с подвалом)")
+)
+
+p1.save(out, "PDF", resolution=150.0, save_all=True, append_images=[p2, p3, p4, p5, p6, p7, p8])
 shutil.copyfile(out, "report/MICOVALD_Showcase.pdf")
-print("7_PAGE_STRUCTURED_SHOWCASE_PDF_GENERATED_OK:", out)
+print("8_PAGE_PDF_WITH_FULL_MOBILE_AND_CLEAN_TITLES_OK:", out)

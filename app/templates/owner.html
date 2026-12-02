@@ -12,7 +12,7 @@
     </div>
 
     {% if cur_tab == 'stock' %}
-    <div id="t-stock" class="tab-pane card" style="border-top:4px solid #2E7D32;">
+    <div id="t-stock" class="tab-pane card" style="display:block; border-top:4px solid #2E7D32;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <h2 style="color:#133829; margin:0;">Сводка остатков по фасовкам и объёму (весу)</h2>
             <a href="/owner/stock.csv" style="background:#133829; color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:700;">📥 Скачать отчёт склада (CSV)</a>
@@ -46,7 +46,6 @@
             </table>
         </div>
     </div>
-
     {% endif %}
     {% if cur_tab == 'orders' %}
     <div id="t-orders" class="tab-pane card" style="border-top:4px solid #E67E22;">

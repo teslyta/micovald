@@ -1,6 +1,8 @@
 # MICOVALD — Веб-платформа интернет-магазина и управления продажами
 
-[![MICOVALD E2E Autotests](docs/video/demo_micovald.mp4)](docs/video/demo_micovald.mp4)
+https://github.com
+
+
 
 
 Полнофункциональный MVP интернет-магазина и системы управления продажами для производителя почвенных биосубстратов **MICOVALD (г. Санкт-Петербург)**.

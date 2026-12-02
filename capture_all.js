@@ -7,7 +7,7 @@ const { execSync } = require('child_process');
 
   const cleanOverlays = async (p) => {
     await p.evaluate(() => {
-      document.querySelectorAll('footer ~ div, #chat-fab, .chat-fab, button[onclick*="toggleChat"]').forEach(el => el.style.display = 'none');
+      
     });
   };
 

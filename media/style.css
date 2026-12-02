@@ -24,7 +24,7 @@ header { background: linear-gradient(135deg, #0E2B20 0%, #184734 100%); color: #
 .amz-cart-num { position: absolute; top: -2px; left: 13px; color: #FBBF24; font-size: 15px; font-weight: 800; line-height: 1; }
 .amz-cart-label { font-size: 13px; font-weight: 700; color: #FFFFFF; padding-bottom: 2px; }
 
-.sub-nav { background: rgba(10, 32, 23, 0.55); padding: 8px 20px; display: flex; gap: 14px; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); overflow: visible !important; flex-wrap: wrap; }
+.sub-nav { background: rgba(10, 32, 23, 0.55); padding: 8px 20px; display: flex; justify-content: center; gap: 18px; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); overflow: visible !important; flex-wrap: wrap; }
 .sub-nav a { color: #E5EFEA !important; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 4px 8px; border-radius: 6px; }
 .sub-nav a:hover { color: #FFFFFF !important; background: rgba(255,255,255,0.12); }
 
@@ -59,7 +59,7 @@ header { background: linear-gradient(135deg, #0E2B20 0%, #184734 100%); color: #
     .nav-spacer { display: none !important; }
     .container { padding: 0 14px; margin: 14px auto; }
     .layout-grid { flex-direction: column !important; gap: 16px !important; }
-    .layout-grid > .grid { order: 1 !important; width: 100% !important; }
+    .layout-grid > .grid, .layout-grid > div { order: 1 !important; width: 100% !important; }
     .layout-grid > aside { order: 2 !important; width: 100% !important; }
     .grid, .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px !important; }
     .card { padding: 12px !important; border-radius: 12px !important; }

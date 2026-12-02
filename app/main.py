@@ -298,6 +298,33 @@ async def farmers_send(request: Request, kind: str = Form("Сотрудниче�
     add_farmer(kind, name.strip(), phone.strip(), farm.strip(), clean_m)
     return RedirectResponse("/account?msg=1" if u else "/farmers?sent=1", 303)
 
+
+def build_stock_report():
+    rows, tot_packs, tot_grams = [], 0, 0
+    for p in get_products():
+        vars_list = p.get("variants") or [{"sku": f"MVD-{p['id']}", "label": "Стандарт", "weight": "0 г", "stock": p.get("stock", 0), "price": p.get("price", 0)}]
+        for v in vars_list:
+            st = int(v.get("stock", 0))
+            w_str = str(v.get("weight") or v.get("label") or "0")
+            m = re.search(r"(\d+)", w_str)
+            unit_g = int(m.group(1)) if m else 0
+            sum_g = st * unit_g
+            tot_packs += st
+            tot_grams += sum_g
+            rows.append({"name": p["name"], "sku": v.get("sku", ""), "label": v.get("label", ""), "stock": st, "unit_g": unit_g, "total_g": sum_g})
+    return rows, tot_packs, tot_grams
+
+@app.get("/owner/stock.csv")
+async def export_stock_csv(request: Request):
+    if not is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))):
+        return RedirectResponse("/login", 303)
+    rows, tp, tg = build_stock_report()
+    lines = ["Позиция;Артикул;Фасовка;Упаковок на складе (шт.);Вес 1 упаковки (г);Всего на складе (г)"]
+    for r in rows:
+        lines.append(f"{r['name']};{r['sku']};{r['label']};{r['stock']};{r['unit_g']};{r['total_g']}")
+    lines.append(f"ИТОГО;;;{tp};;{tg}")
+    return Response(content=("\ufeff" + "\n".join(lines)).encode("utf-8"), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": "attachment; filename=micovald_stock_report.csv"})
+
 @app.get("/owner", response_class=HTMLResponse)
 async def owner_p(request: Request, msg: str = ""):
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))
@@ -306,7 +333,7 @@ async def owner_p(request: Request, msg: str = ""):
     inc = sum(x["amount"] for x in recs if x["type"]=="Приход" and x.get("status") in ("Оплачен", "Отправлен", "Доставлен", "Проведено") and x.get("source") != "admin" and "тест" not in x.get("fio", "").lower())
     exp = sum(x["amount"] for x in recs if x["type"]=="Расход")
     adm = load_users().get("admin", {})
-    return templates.TemplateResponse(request, "owner.html", ctx(request, all_chats=load_chats(), topics=get_topics(), farmers=get_farmers(), msg=msg, recs=recs, inc=inc, exp=exp, adm_2fa=adm.get("2fa", False), all_users=load_users(), stats=get_stats(), promos=get_promos()))
+    return templates.TemplateResponse(request, "owner.html", ctx(request, stock_rows=build_stock_report()[0], stock_tot_packs=build_stock_report()[1], stock_tot_grams=build_stock_report()[2], all_chats=load_chats(), topics=get_topics(), farmers=get_farmers(), msg=msg, recs=recs, inc=inc, exp=exp, adm_2fa=adm.get("2fa", False), all_users=load_users(), stats=get_stats(), promos=get_promos()))
 
 @app.post("/owner/lecture")
 async def save_lec(request: Request, topic: str = Form(...), new_cat: str = Form(""), new_desc: str = Form(""), lec_id: int = Form(0), title: str = Form(...), text: str = Form(""), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None), variants_raw: str = Form("")):

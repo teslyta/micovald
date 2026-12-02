@@ -275,4 +275,40 @@ function editLec(topic, id, title, text) {
 })();
 </script>
 
+
+<div class="card" style="margin-top:18px; text-align:left; align-items:stretch;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+    <h3 style="color:#133829; margin:0;">📦 Остатки на складе по фасовкам и общему весу</h3>
+    <a href="/owner/stock.csv" class="btn" style="background:#133829; color:#fff; padding:7px 14px; border-radius:8px; text-decoration:none; font-size:13px;">📥 Скачать отчёт склада (CSV)</a>
+  </div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+      <thead>
+        <tr style="background:#E8F5E9; color:#133829; border-bottom:2px solid #2E7D32;">
+          <th style="padding:8px; text-align:left;">Позиция / Фасовка</th>
+          <th style="padding:8px; text-align:center;">Упаковок на складе, шт.</th>
+          <th style="padding:8px; text-align:center;">Объём / вес 1 уп.</th>
+          <th style="padding:8px; text-align:right;">Всего на складе</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in (stock_rows or []) %}
+        <tr style="border-bottom:1px solid #E5E7EB;">
+          <td style="padding:7px 8px;"><b>{{ r.name }}</b> <span style="color:#4B5563;">({{ r.label }})</span> <code style="font-size:11px; color:#6B7280;">{{ r.sku }}</code></td>
+          <td style="padding:7px 8px; text-align:center; font-weight:700; color:{{ '#DC2626' if r.stock <= 3 else '#133829' }};">{{ r.stock }} шт.</td>
+          <td style="padding:7px 8px; text-align:center;">{{ r.unit_g }} г</td>
+          <td style="padding:7px 8px; text-align:right; font-weight:700;">{{ r.total_g }} г ({{ (r.total_g / 1000)|round(2) }} кг)</td>
+        </tr>
+        {% endfor %}
+        <tr style="background:#F3F8F5; font-weight:800; color:#133829;">
+          <td style="padding:9px 8px;">ИТОГО ПО СКЛАДУ:</td>
+          <td style="padding:9px 8px; text-align:center;">{{ stock_tot_packs or 0 }} шт.</td>
+          <td style="padding:9px 8px; text-align:center;">—</td>
+          <td style="padding:9px 8px; text-align:right;">{{ stock_tot_grams or 0 }} г ({{ ((stock_tot_grams or 0) / 1000)|round(2) }} кг)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 {% endblock %}

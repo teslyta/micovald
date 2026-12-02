@@ -1,3 +1,4 @@
+import pathlib, json, secrets, time
 import hashlib, os, hmac, json, time, pyotp
 from pathlib import Path
 
@@ -62,10 +63,29 @@ def verify_2fa(secret: str, code: str) -> bool:
 import secrets
 OTP_CODES = {}
 
-def gen_email_otp(user: str) -> str:
+OTP_FILE = pathlib.Path("/app/data/otp_codes.json")
+def _load_otps():
+    try: return json.loads(OTP_FILE.read_text(encoding="utf-8")) if OTP_FILE.exists() else {}
+    except Exception: return {}
+def _save_otps(d):
+    OTP_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OTP_FILE.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+
+def gen_email_otp(login: str) -> str:
     code = f"{secrets.randbelow(900000) + 100000}"
-    OTP_CODES[user] = (code, time.time() + 300)
+    d = _load_otps()
+    d[login.lower()] = {"code": code, "exp": time.time() + 600}
+    _save_otps(d)
     return code
+
+def check_email_otp(login: str, code: str) -> bool:
+    d = _load_otps()
+    rec = d.get(login.lower())
+    if not rec or time.time() > rec.get("exp", 0) or str(rec.get("code", "")) != str(code).strip():
+        return False
+    d.pop(login.lower(), None)
+    _save_otps(d)
+    return True
 
 def check_email_otp(user: str, code: str) -> bool:
     item = OTP_CODES.pop(user, None)

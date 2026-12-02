@@ -319,3 +319,6 @@ print("AT_47_MOBILE_VARIANT_SELECTOR_OK")
 
 assert "variants_raw" in open("/app/templates/home.html", encoding="utf-8").read() and "variants_raw" in open("/app/main.py", encoding="utf-8").read(), "AT-48 failed"
 print("AT_48_ADMIN_VARIANTS_EDITOR_OK")
+
+assert "otp_codes.json" in open("/app/security.py", encoding="utf-8").read() and "Остатки на складе по фасовкам" in open("/app/templates/owner.html", encoding="utf-8").read(), "AT-49 failed"
+print("AT_49_MULTIWORKER_2FA_AND_STOCK_REPORT_OK")

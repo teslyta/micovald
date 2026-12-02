@@ -77,3 +77,13 @@
 | :--- | :--- | :--- | :---: |
 | **PERF-01** | Масштабирование под 500+ заказов/сутки | 4 воркера Uvicorn, пакетный сброс аналитики (`flush_visits`), `zstd/gzip` и кэш `/media/*` в Caddy | ✅ PASS |
 | **CONC-01** | 20 параллельных заказов на остаток `5 шт.` | Ровно 5 заказов оформлено, 15 отклонено, финальный остаток = `0` (межпроцессная блокировка `fcntl.flock`) | ✅ PASS |
+
+---
+
+## 6. Расширенный аудит Bug Bounty & API Security (`SEC-18..20`)
+
+| ID | Вектор атаки (OWASP / Bug Bounty) | Мера защиты в коде | Статус |
+| :--- | :--- | :--- | :---: |
+| **SEC-18** | Mass Assignment / Privilege Escalation | Жёсткая фильтрация полей при регистрации/профиле и проверка `is_admin_user()` | ✅ PASS |
+| **SEC-19** | Order & API Flood / Enumeration | Независимый rate-limit на создание заказов (`check_rate_limit(ip + ":ord")`) | ✅ PASS |
+| **SEC-20** | HPP / Float-qty / Duplicate-row Cart Bypass | Запрет `float`/`bool` в `qty` и агрегация одинаковых `(pid, v_idx)` до проверки склада в `reserve_stock()` | ✅ PASS |

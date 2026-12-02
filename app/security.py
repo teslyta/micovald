@@ -87,14 +87,6 @@ def check_email_otp(login: str, code: str) -> bool:
     _save_otps(d)
     return True
 
-def check_email_otp(user: str, code: str) -> bool:
-    item = OTP_CODES.pop(user, None)
-    if not item: return False
-    saved, exp = item
-    if time.time() <= exp and hmac.compare_digest(saved, code.strip()):
-        OTP_CODES.pop(user, None)
-        return True
-    return False
 
 def is_admin_user(login: str) -> bool:
     if not login: return False

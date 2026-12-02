@@ -1,8 +1,8 @@
-micovald.ru, www.micovald.ru {
+127.0.0.1, localhost {
+    tls internal
     @forbidden_files path_regexp ^/(\.|data/|backups/|app/|integrations|.*\.(py|json|log|bak|sh|env)$)
     respond @forbidden_files 403
     header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Frame-Options "DENY"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "strict-origin-when-cross-origin"
@@ -13,7 +13,5 @@ micovald.ru, www.micovald.ru {
         file_server
     }
     encode zstd gzip
-    @static path /media/*
-    header @static Cache-Control "public, max-age=604800"
     reverse_proxy web:8000
 }

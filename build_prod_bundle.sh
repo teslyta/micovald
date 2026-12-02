@@ -59,7 +59,7 @@ if [ "$(ls -A data 2>/dev/null)" ]; then
 fi
 
 echo "=== 4/5: Сборка и запуск контейнеров MICOVALD (v1.2) ==="
-if [ -f Caddyfile.prod ] && grep -q "SITE_DOMAIN=" integrations.txt 2>/dev/null && ! grep -q "SITE_DOMAIN=example.com" integrations.txt 2>/dev/null; then
+if [ -f Caddyfile.prod ]; then cp Caddyfile.prod Caddyfile; fi
     cp Caddyfile.prod Caddyfile
 fi
 docker compose up -d --build --remove-orphans

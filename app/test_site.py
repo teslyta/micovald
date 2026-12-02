@@ -385,5 +385,5 @@ assert "https://vk.ru/gliover" in client.get("/").text and "https://vk.ru/gliove
 print("AT_62_VK_COMMUNITY_LINKS_OK")
 
 _r63 = client.get("/catalog.pdf")
-assert _r63.status_code == 200 and _r63.headers.get("content-type", "").startswith("application/pdf") and _r63.content.startswith(b"%PDF-"), "AT-63 FAIL"
+assert _r63.status_code == 200 and _r63.headers.get("content-type", "").startswith("application/pdf") and _r63.content.startswith(b"%PDF-") and len(_r63.content) > 25000, "AT-63 FAIL: PDF missing Cyrillic font or product images"
 print("AT_63_DYNAMIC_CATALOG_PDF_DOWNLOAD_OK")

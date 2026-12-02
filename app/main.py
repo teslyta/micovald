@@ -918,7 +918,7 @@ async def download_catalog_pdf():
             y = 148
         d.rounded_rectangle([44, y, W - 44, y + 172], radius=12, fill="#F8FAF9", outline="#C6DDD0", width=2)
         img_rel = str(p.get("img") or "").lstrip("/")
-        img_fs = Path("/") / img_rel if img_rel.startswith("media/") else Path("/app") / img_rel
+        img_fs = Path("/app") / img_rel
         if img_fs.exists():
             try:
                 im = Image.open(img_fs).convert("RGB")

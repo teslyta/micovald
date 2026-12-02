@@ -104,6 +104,17 @@ async def home(request: Request, slug: str = "", q: str = "", cat: str = "", pur
     ratings_map = {int(x["id"]): get_rating_summary(int(x["id"])) for x in get_products()}
     return templates.TemplateResponse(request, "home.html", ctx(request, ratings_map=ratings_map, slug=slug, q=q, products=items, found_articles=found_articles, tax=get_tax(), cat=cat, purp=purp))
 
+@app.get("/api/search-suggest")
+async def api_search_suggest(q: str = ""):
+    ql = q.strip().lower()
+    if len(ql) < 2: return []
+    out = []
+    for p in get_products():
+        if ql in p.get("name", "").lower() or ql in p.get("cat", "").lower() or ql in p.get("purp", "").lower():
+            bp = int(p["variants"][0]["price"] if p.get("variants") else p.get("price", 0))
+            out.append({"id": p["id"], "name": p["name"], "price": bp, "img": p.get("img", "/media/products/p1.webp"), "cat": p.get("cat", "")})
+    return out[:6]
+
 @app.get("/api/stock-map")
 async def api_stock_map():
     res = {}
@@ -264,6 +275,8 @@ async def order_get_redir(): return RedirectResponse("/cart", 303)
 
 @app.post("/order/create")
 async def create_order(request: Request, fio: str = Form(...), phone: str = Form(...), email: str = Form(...), zip_code: str = Form(...), address: str = Form(...), delivery_type: str = Form("pochta"), total: int = Form(0), summary: str = Form(""), cart_json: str = Form("[]")):
+    _oip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "local"))
+    if not check_rate_limit(_oip + ":ord"): return RedirectResponse("/cart?err=rate_limit", 303)
     try:
         _c_items = json.loads(cart_json or "[]")
         if len(str(cart_json)) > 15000 or not isinstance(_c_items, list) or not _c_items or any(not isinstance(x, dict) or int(str(x.get("id", 0)).split(":")[0]) <= 0 or int(x.get("qty", 0)) <= 0 or int(x.get("qty", 0)) > 1000 for x in _c_items):
@@ -691,7 +704,7 @@ async def product_detail(request: Request, pid: int):
     if not prod: return RedirectResponse("/", 303)
     st = json.loads(Path("/app/data/analytics.json").read_text(encoding="utf-8")) if Path("/app/data/analytics.json").exists() else {}
     real_views = st.get("visits", {}).get(f"/product/{pid}", 0) + st.get("visits", {}).get("/", 0)
-    return templates.TemplateResponse(request, "product.html", ctx(request, p=prod, real_views=real_views, articles=get_topics(), rev_info=get_rating_summary(pid)))
+    return templates.TemplateResponse(request, "product.html", ctx(request, p=prod, related_products=[x for x in get_products() if int(x["id"]) != int(pid)][:3], real_views=real_views, articles=get_topics(), rev_info=get_rating_summary(pid)))
 
 @app.get("/chat", response_class=HTMLResponse)
 async def chat_page(request: Request, prod: str = ""):

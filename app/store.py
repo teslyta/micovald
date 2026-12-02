@@ -98,8 +98,13 @@ def reserve_stock(cart_items: list) -> tuple[bool, str, list]:
     with file_lock(PROD_FILE):
         prods = {int(x["id"]): x for x in get_products()}
         res = []
+        merged = {}
         for it in cart_items:
+            if isinstance(it.get("qty"), (bool, float)): return False, "Некорректное количество товара", []
             raw_id = str(it.get("id", "0")); pid = int(raw_id.split(":")[0]); v_idx = int(raw_id.split(":")[1]) if ":" in raw_id else 0; qty = int(it.get("qty", 0))
+            if qty <= 0 or qty > 1000: return False, "Некорректное количество товара", []
+            merged[(pid, v_idx)] = merged.get((pid, v_idx), 0) + qty
+        for (pid, v_idx), qty in merged.items():
             p = prods.get(pid)
             if not p or qty <= 0: return False, "Товар не найден", []
             has_v = bool(p.get("variants")) and v_idx < len(p["variants"])

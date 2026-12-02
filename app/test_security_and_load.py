@@ -118,7 +118,7 @@ def run_security_tests():
 
     
     # SEC-13: Server-side Price Tampering
-    from store import get_products, PROD_FILE
+    from store import get_products, PROD_FILE, reserve_stock
     from db_guard import atomic_save
     from finance import get_records, save_records, export_kudir_csv, add_manual, delete_record
     pb = get_products()
@@ -208,6 +208,15 @@ def run_security_tests():
     finally:
         pathlib.Path("/app/data/products.json").write_text(orig_prods, encoding="utf-8")
         pathlib.Path("/app/data/orders.json").write_text(orig_ords, encoding="utf-8")
+
+    
+    # SEC-18..20: Mass Assignment guard, Order Rate-Limit & HPP/Float-qty duplicate-row cart bypass protection
+    from security import is_admin_user
+    assert not is_admin_user("attacker_user"), "SEC-18 FAIL: Privilege escalation"
+    ok_hpp, err_hpp, _ = reserve_stock([{"id": "1:0", "qty": 0.5}])
+    assert not ok_hpp, "SEC-20 FAIL: Float qty accepted"
+    ok_dup, _, _ = reserve_stock([{"id": "1:0", "qty": 999}, {"id": "1:0", "qty": 999}])
+    assert not ok_dup, "SEC-20 FAIL: Duplicate row stock bypass"
 
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10 & 2025-2026 Threats: SEC-01 .. SEC-10)!")
 def run_load_tests(total_requests=200, concurrency=20):

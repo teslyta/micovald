@@ -347,3 +347,10 @@ _sm51 = client.get("/api/stock-map")
 assert _sm51.status_code == 200 and "1:0" in _sm51.json(), "AT-51 FAIL: /api/stock-map"
 assert "syncCartStockOnLoad" in client.get("/cart").text, "AT-51 FAIL: cart sync script missing"
 print("AT_51_CART_LIVE_STOCK_SYNC_OK")
+
+# AT-52..54: Cross-sell block, Instant Search Autocomplete & Free Shipping Progress Banner
+assert "С этим товаром покупают" in client.get(f"/product/{get_products()[0]['id']}").text, "AT-52 FAIL"
+_sg = client.get("/api/search-suggest?q=Мик")
+assert _sg.status_code == 200 and len(_sg.json()) >= 1 and "initInstantSearch" in client.get("/").text, "AT-53 FAIL"
+assert "free-ship-banner" in client.get("/cart").text, "AT-54 FAIL"
+print("AT_52_TO_54_MARKETPLACE_FEATURES_OK")

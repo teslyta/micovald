@@ -380,3 +380,6 @@ print("AT_60_LAYOUT_SYMMETRY_AND_ALIGNMENT_OK")
 
 assert "основатель и производитель MICOVALD" in client.get("/encyclopedia").text and "📚 Лекции" not in client.get("/encyclopedia").text.split("основатель и производитель MICOVALD")[1][:600] and "основатель и производитель MICOVALD" in client.get("/farmers").text, "AT-61 FAIL"
 print("AT_61_VERA_BANNER_IN_LECTURES_AND_FARMERS_OK")
+
+assert "https://vk.com" in client.get("/").text and "https://vk.com" in client.get("/about").text, "AT-62 FAIL"
+print("AT_62_VK_COMMUNITY_LINKS_OK")

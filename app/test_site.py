@@ -383,3 +383,7 @@ print("AT_61_VERA_BANNER_IN_LECTURES_AND_FARMERS_OK")
 
 assert "https://vk.ru/gliover" in client.get("/").text and "https://vk.ru/gliover" in client.get("/about").text, "AT-62 FAIL"
 print("AT_62_VK_COMMUNITY_LINKS_OK")
+
+_r63 = client.get("/catalog.pdf")
+assert _r63.status_code == 200 and _r63.headers.get("content-type", "").startswith("application/pdf") and _r63.content.startswith(b"%PDF-"), "AT-63 FAIL"
+print("AT_63_DYNAMIC_CATALOG_PDF_DOWNLOAD_OK")

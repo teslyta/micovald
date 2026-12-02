@@ -883,3 +883,60 @@ def api_suggest_addr(q: str = "", zip_code: str = ""):
         except Exception:
             pass
     return {"items": out[:15]}
+
+@app.get("/catalog.pdf")
+async def download_catalog_pdf():
+    import io
+    from fastapi.responses import Response
+    from PIL import Image, ImageDraw, ImageFont
+
+    W, H = 1240, 1754
+    try:
+        f_hdr = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 26)
+        f_sub = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+        f_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+        f_txt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
+    except Exception:
+        f_hdr = f_sub = f_title = f_txt = ImageFont.load_default()
+
+    def new_page():
+        pg = Image.new("RGB", (W, H), "#FFFFFF")
+        d = ImageDraw.Draw(pg)
+        d.rectangle([0, 0, W, 120], fill="#133829")
+        d.text((44, 24), "MICOVALD — Каталог и прайс-лист продукции", fill="#FFFFFF", font=f_hdr)
+        d.text((44, 68), "Почвенные биосубстраты • Производитель: Вера (г. Санкт-Петербург) • ВК: https://vk.ru", fill="#C6DDD0", font=f_sub)
+        d.text((44, H - 45), "Продукция не относится к пестицидам и агрохимикатам (109-ФЗ). Заказ онлайн на сайте MICOVALD.", fill="#6B7280", font=f_sub)
+        return pg, d
+
+    pages = []
+    pg, d = new_page()
+    y = 148
+    for idx, p in enumerate(get_products()):
+        if y + 185 > H - 70:
+            pages.append(pg)
+            pg, d = new_page()
+            y = 148
+        d.rounded_rectangle([44, y, W - 44, y + 172], radius=12, fill="#F8FAF9", outline="#C6DDD0", width=2)
+        img_rel = str(p.get("img") or "").lstrip("/")
+        img_fs = Path("/") / img_rel if img_rel.startswith("media/") else Path("/app") / img_rel
+        if img_fs.exists():
+            try:
+                im = Image.open(img_fs).convert("RGB")
+                im.thumbnail((140, 144))
+                pg.paste(im, (58, y + 14))
+            except Exception:
+                pass
+        d.text((216, y + 16), f"{idx + 1}. {p.get('name', '')}", fill="#133829", font=f_title)
+        d.text((216, y + 48), f"Категория: {p.get('cat', '')}  |  Назначение: {p.get('purp', 'Универсальное')}", fill="#2E7D32", font=f_sub)
+        variants = p.get("variants") or []
+        v_str = "; ".join([f"{v.get('label', '')} — {v.get('price', '')} ₽" for v in variants[:3]]) if variants else f"Стандарт — {p.get('price', '')} ₽"
+        d.text((216, y + 76), f"Фасовки и цены: {v_str[:82]}", fill="#1F2937", font=f_sub)
+        desc = str(p.get("desc") or "").replace("\n", " ")[:90]
+        d.text((216, y + 104), desc + ("..." if len(str(p.get("desc") or "")) > 90 else ""), fill="#4B5563", font=f_txt)
+        d.text((216, y + 132), f"Наличие на складе: {p.get('stock', 0)} шт.", fill="#133829", font=f_sub)
+        y += 188
+
+    pages.append(pg)
+    buf = io.BytesIO()
+    pages[0].save(buf, "PDF", resolution=150.0, save_all=True, append_images=pages[1:])
+    return Response(content=buf.getvalue(), media_type="application/pdf", headers={"Content-Disposition": "attachment; filename=MICOVALD_Catalog.pdf"})

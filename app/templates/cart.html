@@ -276,4 +276,39 @@ window.addEventListener("pageshow", function(){ items = JSON.parse(localStorage.
 })();
 </script>
 
+
+<div id="cart-stock-warn" style="display:none; background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; padding:10px 14px; border-radius:8px; font-size:13px; font-weight:600; margin-bottom:12px;">
+  ⚠️ Остатки на складе обновились: количество некоторых позиций в корзине автоматически скорректировано под текущее наличие.
+</div>
+<script>
+(async function syncCartStockOnLoad(){
+  try {
+    let raw = localStorage.getItem('mico_cart');
+    if (!raw) return;
+    let items = JSON.parse(raw);
+    if (!Array.isArray(items) || !items.length) return;
+    let r = await fetch('/api/stock-map');
+    if (!r.ok) return;
+    let smap = await r.json();
+    let changed = false, next = [];
+    for (let it of items) {
+      let key = String(it.id);
+      if (key in smap) {
+        let av = Number(smap[key]);
+        if (av <= 0) { changed = true; continue; }
+        if (Number(it.qty) > av) { it.qty = av; changed = true; }
+      }
+      next.push(it);
+    }
+    if (changed) {
+      localStorage.setItem('mico_cart', JSON.stringify(next));
+      let wb = document.getElementById('cart-stock-warn');
+      if (wb) wb.style.display = 'block';
+      if (typeof renderCart === 'function') renderCart();
+      if (typeof syncCartBtns === 'function') syncCartBtns();
+    }
+  } catch(e) {}
+})();
+</script>
+
 {% endblock %}

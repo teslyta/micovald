@@ -341,3 +341,9 @@ try:
     print("AT_50_PROMO_VARIANT_PRICE_SYNC_OK")
 finally:
     _pf50.write_text(_pb50, encoding="utf-8")
+
+# AT-51: Cart live stock validation endpoint (/api/stock-map) & auto-adjustment script
+_sm51 = client.get("/api/stock-map")
+assert _sm51.status_code == 200 and "1:0" in _sm51.json(), "AT-51 FAIL: /api/stock-map"
+assert "syncCartStockOnLoad" in client.get("/cart").text, "AT-51 FAIL: cart sync script missing"
+print("AT_51_CART_LIVE_STOCK_SYNC_OK")

@@ -104,6 +104,16 @@ async def home(request: Request, slug: str = "", q: str = "", cat: str = "", pur
     ratings_map = {int(x["id"]): get_rating_summary(int(x["id"])) for x in get_products()}
     return templates.TemplateResponse(request, "home.html", ctx(request, ratings_map=ratings_map, slug=slug, q=q, products=items, found_articles=found_articles, tax=get_tax(), cat=cat, purp=purp))
 
+@app.get("/api/stock-map")
+async def api_stock_map():
+    res = {}
+    for p in get_products():
+        pid = int(p["id"])
+        res[str(pid)] = int(p.get("stock", 0))
+        for idx, v in enumerate(p.get("variants") or []):
+            res[f"{pid}:{idx}"] = int(v.get("stock", p.get("stock", 0)))
+    return res
+
 @app.get("/cart", response_class=HTMLResponse)
 async def cart_p(request: Request):
     u = verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))

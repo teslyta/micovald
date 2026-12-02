@@ -307,3 +307,6 @@ _p1_txt = _c.get("/product/1").text
 assert "Характеристики" in _p1_txt and "Лекции" in _p1_txt and "Назначение субстрата" in _p1_txt, "AT-43 failed"
 from store import get_products as _gp; assert not check_stop_words(str(_gp()[0])), "AT-44 failed: 109-FZ stop-word found in product page"
 print("AT_42_TO_44_VARIANTS_AND_TABS_OK")
+
+assert "syncCardDual(" in _c.get("/").text and "syncProdDual(" in _c.get("/product/3").text, "AT-45 failed"
+print("AT_45_DUAL_SELECT_WEIGHT_AND_PACK_OK")

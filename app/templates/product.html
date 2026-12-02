@@ -53,14 +53,21 @@
                 {% endif %}
                 <div style="font-size:13px; color:{{ '#2E7D32' if st_qty > 0 else '#DC2626' }}; font-weight:700; margin-top:4px;">{{ '✓ В наличии на складе: ' ~ st_qty ~ ' шт.' if st_qty > 0 else '✕ Временно нет в наличии' }}</div>
             </div>
-            {% if p.variants and p.variants|length > 1 %}
-<div style="margin-bottom:12px;">
-  <div style="font-size:13px; font-weight:700; color:#133829; margin-bottom:6px;">Выберите фасовку / вес:</div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    {% for v in p.variants %}
-    <button type="button" class="pvar-btn" onclick="pickProdVar(this, {{ p.id }}, {{ loop.index0 }}, {{ v.price }}, {{ v.label|tojson }}, {{ v.stock }}, {{ disc_pct }})" style="padding:7px 12px; border-radius:8px; border:2px solid {{ "#2E7D32" if loop.index0==0 else "#C6DDD0" }}; background:{{ "#ECFDF5" if loop.index0==0 else "#fff" }}; color:#133829; font-size:12px; font-weight:700; cursor:pointer;">{{ v.label }}</button>
-    {% endfor %}
-  </div>
+            {% if p.variants %}
+<div style="font-size:12.5px; color:#4B5563; margin-bottom:8px;">Артикул: <b id="prod-sku" style="color:#133829;">{{ p.variants[0].sku or ("MVD-" ~ p.id) }}</b></div>
+{% endif %}
+{% if p.variants and p.variants|length > 1 %}
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+  <label style="flex:1; min-width:130px; font-size:12px; font-weight:700; color:#133829;">Вес товара, г
+    <select id="p-sel-w" onchange="syncProdDual(this.value, {{ p.id }}, {{ disc_pct }})" style="width:100%; padding:8px; margin-top:4px; border:1px solid #C6DDD0; border-radius:8px; font-size:13px; font-weight:700; color:#133829; background:#F8FAF9;">
+      {% for v in p.variants %}<option value="{{ loop.index0 }}" data-price="{{ v.price }}" data-label="{{ v.label }}" data-stock="{{ v.stock }}" data-sku="{{ v.sku }}">{{ v.weight or v.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label style="flex:1; min-width:130px; font-size:12px; font-weight:700; color:#133829;">Количество в упаковке, шт
+    <select id="p-sel-q" onchange="syncProdDual(this.value, {{ p.id }}, {{ disc_pct }})" style="width:100%; padding:8px; margin-top:4px; border:1px solid #C6DDD0; border-radius:8px; font-size:13px; font-weight:700; color:#133829; background:#F8FAF9;">
+      {% for v in p.variants %}<option value="{{ loop.index0 }}">{{ v.pack or ((loop.index)|string ~ " шт.") }}</option>{% endfor %}
+    </select>
+  </label>
 </div>
 {% endif %}
 {% if st_qty > 0 %}
@@ -214,6 +221,7 @@ function openPTab(btn, tid) {
   let el = document.getElementById(tid); if (el) el.style.display = "block";
   btn.style.background = "#133829"; btn.style.color = "#fff"; btn.style.border = "none";
 }
+function syncProdDual(idx, pid, disc) { let sw=document.getElementById("p-sel-w"), sq=document.getElementById("p-sel-q"); if(sw) sw.value=idx; if(sq) sq.value=idx; let opt=sw.options[sw.selectedIndex]; let sk=document.getElementById("prod-sku"); if(sk && opt.dataset.sku) sk.innerText=opt.dataset.sku; pickProdVar(sw, pid, idx, Number(opt.dataset.price), opt.dataset.label, Number(opt.dataset.stock), disc); }
 function pickProdVar(btn, pid, idx, pr, lbl, st, disc) {
   document.querySelectorAll(".pvar-btn").forEach(b => { b.style.borderColor = "#C6DDD0"; b.style.background = "#fff"; });
   btn.style.borderColor = "#2E7D32"; btn.style.background = "#ECFDF5";

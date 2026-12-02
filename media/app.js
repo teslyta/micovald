@@ -30,7 +30,7 @@ window.escapeHtml = window.escapeHtml || function(s) {
             if (f.qty <= 0) cart = cart.filter(x => String(x.id) !== String(id));
             else { f.qty = Math.min(lim, f.qty); if (name) f.name = name; if (Number(price) > 0) f.price = Number(price); f.stock = lim; }
         } else if (qtyAdd > 0 && name && Number(price) > 0) {
-            cart.push({id: Number(id), name: String(name), price: Number(price), qty: Math.min(lim, qtyAdd), stock: lim, checked: true});
+            cart.push({id: String(id), name: String(name), price: Number(price), qty: Math.min(lim, qtyAdd), stock: lim, checked: true});
         }
         localStorage.setItem('mico_cart_final', JSON.stringify(cart));
         window.updCount();
@@ -66,7 +66,7 @@ window.escapeHtml = window.escapeHtml || function(s) {
         try { favs = JSON.parse(localStorage.getItem('mico_favs') || '[]'); } catch(e) {}
         let idx = favs.findIndex(x => String(x.id) === String(id));
         if (idx !== -1) favs.splice(idx, 1);
-        else favs.push({id: Number(id), name: btn.dataset.fname || '', price: Number(btn.dataset.fprice || 0), img: btn.dataset.fimg || ''});
+        else favs.push({id: String(id), name: btn.dataset.fname || '', price: Number(btn.dataset.fprice || 0), img: btn.dataset.fimg || ''});
         localStorage.setItem('mico_favs', JSON.stringify(favs));
         window.syncFavs();
     };

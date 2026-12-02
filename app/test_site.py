@@ -310,3 +310,6 @@ print("AT_42_TO_44_VARIANTS_AND_TABS_OK")
 
 assert "syncCardDual(" in _c.get("/").text and "syncProdDual(" in _c.get("/product/3").text, "AT-45 failed"
 print("AT_45_DUAL_SELECT_WEIGHT_AND_PACK_OK")
+
+assert "id: String(id)" in open("/app/media/app.js", encoding="utf-8").read() and "id: String(id)" in open("/app/templates/base.html", encoding="utf-8").read(), "AT-46 failed"
+print("AT_46_VARIANT_CART_BUTTON_SYNC_OK")

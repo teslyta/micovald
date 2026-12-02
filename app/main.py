@@ -884,6 +884,19 @@ def api_suggest_addr(q: str = "", zip_code: str = ""):
             pass
     return {"items": out[:15]}
 
+def get_vk_url() -> str:
+    import os
+    p = Path("/app/integrations.txt")
+    if p.exists():
+        for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if s.startswith("VK_GROUP_URL=") and not s.startswith("#"):
+                val = s.split("=", 1)[1].strip().strip('"').strip("'")
+                if val.startswith("http") and len(val) > 15:
+                    return val
+    env_v = os.environ.get("VK_GROUP_URL", "").strip()
+    return env_v if (env_v.startswith("http") and len(env_v) > 15) else "https://vk.ru/gliover"
+
 def _render_catalog_pdf_bytes(prods_list, edition_label: str) -> bytes:
     import io, textwrap
     from PIL import Image, ImageDraw, ImageFont
@@ -996,7 +1009,7 @@ async def download_catalog_pdf():
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": "attachment; filename=MICOVALD_Catalog_Actual.pdf", "Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+        headers={"Content-Disposition": "inline; filename=MICOVALD_Catalog_Actual.pdf", "Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
     )
 
 @app.get("/catalog-prev.pdf")
@@ -1007,7 +1020,7 @@ async def download_catalog_prev_pdf():
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": "attachment; filename=MICOVALD_Catalog_Prev_Month.pdf", "Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+        headers={"Content-Disposition": "inline; filename=MICOVALD_Catalog_Prev_Month.pdf", "Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
     )
 
 @app.post("/owner/catalog-archive-snapshot")

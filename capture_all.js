@@ -12,7 +12,7 @@ const { execSync } = require('child_process');
 
   // Главная с избранным (2), корзиной (3), кнопкой - [3] + и портретом Веры
   await page.goto(BASE + '/?demo_showcase=1', { waitUntil: 'networkidle' });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); await page.evaluate(() => { document.querySelectorAll('#chat-box, #mico-chat-win, [id*="chat-panel"]').forEach(el => { if (!el.classList.contains('open')) el.style.display = 'none'; }); }); /* hide_chat_done */
   await page.screenshot({ fullPage: true, path: 'docs/screenshots/01_pc_home.png' });
 
   // Карточка товара (первый товар из каталога)

@@ -71,7 +71,7 @@ header { background: linear-gradient(135deg, #0E2B20 0%, #184734 100%); color: #
     .logo { font-size: 18px; }
     .amz-search { order: 3; flex: 1 1 100%; min-width: 100%; }
     .amz-cat { max-width: 120px; font-size: 11px; padding: 0 6px; }
-    .nav-links { order: 2; margin-left: auto; gap: 4px; }
+    .nav-links { order: 2; width: 100%; justify-content: space-between; margin-left: 0 !important; gap: 6px; } .amz-acc { padding-left: 0 !important; margin-right: auto !important; }
     .sub-nav { gap: 4px 8px !important; padding: 8px 10px !important; }
     .sub-nav a { font-size: 12px !important; padding: 4px 7px !important; }
     .container { padding: 0 10px; margin: 10px auto; }

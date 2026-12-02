@@ -9,10 +9,12 @@ const { execSync } = require('child_process');
     await p.evaluate((sb) => {
       document.body.style.position = 'relative';
       let btn = document.querySelector('button[aria-label="Чат"]');
-      if (btn) {
-        btn.style.setProperty('position', 'absolute', 'important');
-        btn.style.setProperty('right', '20px', 'important');
-        btn.style.setProperty('bottom', '20px', 'important');
+      if (btn && btn.parentElement) {
+        let wrap = btn.parentElement;
+        wrap.style.setProperty('position', 'absolute', 'important');
+        wrap.style.setProperty('right', '20px', 'important');
+        wrap.style.setProperty('bottom', '240px', 'important');
+        btn.style.setProperty('position', 'relative', 'important');
         if (sb && !btn.querySelector('.demo-chat-badge')) {
           let b = document.createElement('span');
           b.className = 'demo-chat-badge';

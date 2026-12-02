@@ -256,7 +256,7 @@ async def order_get_redir(): return RedirectResponse("/cart", 303)
 async def create_order(request: Request, fio: str = Form(...), phone: str = Form(...), email: str = Form(...), zip_code: str = Form(...), address: str = Form(...), delivery_type: str = Form("pochta"), total: int = Form(0), summary: str = Form(""), cart_json: str = Form("[]")):
     try:
         _c_items = json.loads(cart_json or "[]")
-        if len(str(cart_json)) > 15000 or not isinstance(_c_items, list) or not _c_items or any(not isinstance(x, dict) or int(x.get("id", 0)) <= 0 or int(x.get("qty", 0)) <= 0 or int(x.get("qty", 0)) > 1000 for x in _c_items):
+        if len(str(cart_json)) > 15000 or not isinstance(_c_items, list) or not _c_items or any(not isinstance(x, dict) or int(str(x.get("id", 0)).split(":")[0]) <= 0 or int(x.get("qty", 0)) <= 0 or int(x.get("qty", 0)) > 1000 for x in _c_items):
             return RedirectResponse("/cart?err=invalid_order", 303)
     except Exception:
         return RedirectResponse("/cart?err=invalid_order", 303)

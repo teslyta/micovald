@@ -53,7 +53,17 @@
                 {% endif %}
                 <div style="font-size:13px; color:{{ '#2E7D32' if st_qty > 0 else '#DC2626' }}; font-weight:700; margin-top:4px;">{{ '✓ В наличии на складе: ' ~ st_qty ~ ' шт.' if st_qty > 0 else '✕ Временно нет в наличии' }}</div>
             </div>
-            {% if st_qty > 0 %}
+            {% if p.variants and p.variants|length > 1 %}
+<div style="margin-bottom:12px;">
+  <div style="font-size:13px; font-weight:700; color:#133829; margin-bottom:6px;">Выберите фасовку / вес:</div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    {% for v in p.variants %}
+    <button type="button" class="pvar-btn" onclick="pickProdVar(this, {{ p.id }}, {{ loop.index0 }}, {{ v.price }}, {{ v.label|tojson }}, {{ v.stock }}, {{ disc_pct }})" style="padding:7px 12px; border-radius:8px; border:2px solid {{ "#2E7D32" if loop.index0==0 else "#C6DDD0" }}; background:{{ "#ECFDF5" if loop.index0==0 else "#fff" }}; color:#133829; font-size:12px; font-weight:700; cursor:pointer;">{{ v.label }}</button>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% if st_qty > 0 %}
             <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
                 <span style="font-size:13px; font-weight:700; color:#374151;">Количество:</span>
                 <div style="display:inline-flex; align-items:center; border:1px solid #C6DDD0; border-radius:8px; overflow:hidden; background:#fff;">
@@ -76,7 +86,7 @@
             </div>
 
             <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
-                <button type="button" class="btn-cart" data-pid="{{ p.id }}" data-pname="{{ p.name }}" data-pprice="{{ p.price }}" data-pstock="{{ st_qty }}" {{ 'disabled style="opacity:0.45; cursor:not-allowed;"' if st_qty <= 0 else 'style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px;"' }} aria-label="Добавить в корзину: {{ p.name }}" title="Добавить в корзину" onclick="addProdWithQty(this)">
+                <button type="button" class="btn-cart" id="prod-add-btn" data-pid="{{ p.id }}:0" data-pname="{{ p.name ~ (" (" ~ p.variants[0].label ~ ")" if p.variants else "") }}" data-pprice="{{ p.variants[0].price if p.variants else p.price }}" data-pstock="{{ st_qty }}" {{ 'disabled style="opacity:0.45; cursor:not-allowed;"' if st_qty <= 0 else 'style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px;"' }} aria-label="Добавить в корзину: {{ p.name }}" title="Добавить в корзину" onclick="addProdWithQty(this)">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 </button>
                 <a href="{{ '/chat?prod=' ~ (p.name|urlencode) if user else '/login' }}" style="display:block; text-align:center; padding:9px 14px; border:1px solid #2E7D32; color:#133829; background:#F3F8F5; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none;">💬 {{ 'Задать вопрос производителю по этому товару' if user else 'Войдите, чтобы написать производителю в чат' }}</a>
@@ -95,11 +105,34 @@
         </div>
     </div>
 
-    <div class="card" style="margin-top:18px; text-align:left; align-items:stretch;">
-        <h3 style="color:#133829; margin-bottom:8px;">📋 Подробное описание и рекомендации</h3>
-        <p style="font-size:14px; color:#374151; line-height:1.65; margin-bottom:16px;">{{ p.desc or 'Почвенный субстрат MICOVALD для активизации полезной микрофлоры и повышения плодородия почвы. Выпуск в Санкт-Петербурге с лабораторным контролем качества.' }}</p>
-        <a href="/encyclopedia" style="display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border:1px solid #C6DDD0; border-radius:10px; text-decoration:none; color:#133829; background:#F3F8F5; font-size:14px; font-weight:700;">📚 Полезные лекции и научные материалы по применению →</a>
+<div class="card" style="margin-top:18px; text-align:left; align-items:stretch;">
+  <div style="display:flex; gap:8px; border-bottom:2px solid #E2EBE6; padding-bottom:10px; margin-bottom:14px; flex-wrap:wrap;">
+    <button type="button" class="ptab-btn" onclick="openPTab(this, 'tab-desc')" style="padding:8px 16px; border-radius:8px; border:none; background:#133829; color:#fff; font-weight:700; cursor:pointer;">📋 Описание</button>
+    <button type="button" class="ptab-btn" onclick="openPTab(this, 'tab-specs')" style="padding:8px 16px; border-radius:8px; border:1px solid #C6DDD0; background:#F3F8F5; color:#133829; font-weight:700; cursor:pointer;">⚙️ Характеристики</button>
+    <button type="button" class="ptab-btn" onclick="openPTab(this, 'tab-rev')" style="padding:8px 16px; border-radius:8px; border:1px solid #C6DDD0; background:#F3F8F5; color:#133829; font-weight:700; cursor:pointer;">⭐ Отзывы ({{ (rev_info or {}).get('count', 0) }})</button>
+    <button type="button" class="ptab-btn" onclick="openPTab(this, 'tab-lec')" style="padding:8px 16px; border-radius:8px; border:1px solid #C6DDD0; background:#F3F8F5; color:#133829; font-weight:700; cursor:pointer;">📚 Лекции</button>
+  </div>
+  <div id="tab-desc" class="ptab-pane">
+    <p style="font-size:14px; color:#374151; line-height:1.65;">{{ p.desc or 'Почвенный субстрат MICOVALD для активизации полезной микрофлоры.' }}</p>
+  </div>
+  <div id="tab-specs" class="ptab-pane" style="display:none;">
+    <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
+      {% for k, v in (p.specs or {}).items() %}
+      <tr style="border-bottom:1px solid #E5E7EB;"><td style="padding:8px 6px; color:#6B7280; width:38%; font-weight:600;">{{ k }}</td><td style="padding:8px 6px; color:#133829; font-weight:600;">{{ v }}</td></tr>
+      {% else %}
+      <tr><td style="padding:8px;">Страна-изготовитель: Россия (Санкт-Петербург). Не подлежит обязательной сертификации.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div id="tab-lec" class="ptab-pane" style="display:none;">
+    {% for slug, art in (articles or {}).items() %}
+    <div style="padding:10px; border:1px solid #DCE7E1; border-radius:8px; margin-bottom:8px; background:#F8FAF9;">
+      <a href="/encyclopedia/{{ slug }}" style="font-weight:700; color:#133829; text-decoration:none;">📖 {{ art.title }} →</a>
+      <div style="font-size:12.5px; color:#4B5563; margin-top:4px;">{{ art.desc }}</div>
     </div>
+    {% endfor %}
+  </div>
+</div>
 </div>
 <script>
 const SLIDES = {{ (p.images if p.images else [p.img]) | tojson | safe }};
@@ -172,5 +205,27 @@ document.addEventListener('DOMContentLoaded', () => { syncFavs(); syncCartBtns()
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":{{ p.name|tojson }},"image":{{ p.img|tojson }},"description":{{ (p.desc or p.name)|tojson }},"brand":{"@type":"Brand","name":"MICOVALD"},"offers":{"@type":"Offer","priceCurrency":"RUB","price":{{ p.price }},"availability":"https://schema.org{{ 'InStock' if st_qty > 0 else 'OutOfStock' }}"}}
+</script>
+<script>
+function openPTab(btn, tid) {
+  if (tid === "tab-rev") { document.getElementById("reviews")?.scrollIntoView({behavior:"smooth"}); return; }
+  document.querySelectorAll(".ptab-pane").forEach(e => e.style.display = "none");
+  document.querySelectorAll(".ptab-btn").forEach(b => { b.style.background = "#F3F8F5"; b.style.color = "#133829"; b.style.border = "1px solid #C6DDD0"; });
+  let el = document.getElementById(tid); if (el) el.style.display = "block";
+  btn.style.background = "#133829"; btn.style.color = "#fff"; btn.style.border = "none";
+}
+function pickProdVar(btn, pid, idx, pr, lbl, st, disc) {
+  document.querySelectorAll(".pvar-btn").forEach(b => { b.style.borderColor = "#C6DDD0"; b.style.background = "#fff"; });
+  btn.style.borderColor = "#2E7D32"; btn.style.background = "#ECFDF5";
+  let ab = document.getElementById("prod-add-btn");
+  if (ab) {
+    let base = ab.dataset.pname.split(" (")[0];
+    ab.dataset.pid = pid + ":" + idx;
+    ab.dataset.pname = base + " (" + lbl + ")";
+    ab.dataset.pprice = pr;
+    ab.dataset.pstock = st;
+    if (typeof syncCartBtns === "function") syncCartBtns();
+  }
+}
 </script>
 {% endblock %}

@@ -300,3 +300,10 @@ assert is_gibberish_text("Мкртчян") == "" and is_gibberish_text("КФХ �
 assert 'name="description"' in _c.get("/").text, "AT-40 failed"
 assert "application/ld+json" in _c.get("/product/1").text, "AT-41 failed"
 print("AT_39_TO_41_UX_AND_SEO_OK")
+
+# AT-42..AT-44: Варианты фасовки в каталоге, вкладки карточки товара и отсутствие стоп-слов 109-ФЗ
+assert "setCardVar(" in _c.get("/").text, "AT-42 failed"
+_p1_txt = _c.get("/product/1").text
+assert "Характеристики" in _p1_txt and "Лекции" in _p1_txt and "Назначение субстрата" in _p1_txt, "AT-43 failed"
+from store import get_products as _gp; assert not check_stop_words(str(_gp()[0])), "AT-44 failed: 109-FZ stop-word found in product page"
+print("AT_42_TO_44_VARIANTS_AND_TABS_OK")

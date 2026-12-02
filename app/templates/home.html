@@ -69,18 +69,25 @@
                 <div style="font-size:11px; font-weight:700; color:{{ '#2E7D32' if (p.stock is not defined or p.stock > 0) else '#DC2626' }}; margin-bottom:4px;">{{ '✓ В наличии: ' ~ (p.stock if p.stock is defined else 1) ~ ' шт.' if (p.stock is not defined or p.stock > 0) else 'Нет в наличии' }}</div>
             </div>
             <div style="width:100%;">
-                {% set promo_ok = active_promo and (not active_promo.target_cat or active_promo.target_cat == p.cat or active_promo.target_cat == p.purp) %}
+                {% if p.variants and p.variants|length > 1 %}
+<select aria-label="Выберите фасовку" onchange="setCardVar(this, {{ p.id }}, {{ disc_pct }})" style="width:100%; padding:6px 8px; margin:6px 0; border:1px solid #C6DDD0; border-radius:8px; font-size:12px; font-weight:600; color:#133829; background:#F8FAF9;">
+{% for v in p.variants %}<option value="{{ loop.index0 }}" data-price="{{ v.price }}" data-label="{{ v.label }}" data-stock="{{ v.stock }}">{{ v.label }} — {{ v.price }} ₽</option>{% endfor %}
+</select>
+{% elif p.variants %}
+<div style="font-size:11px; color:#6B7280; margin:4px 0;">Фасовка: {{ p.variants[0].label }}</div>
+{% endif %}
+{% set promo_ok = active_promo and (not active_promo.target_cat or active_promo.target_cat == p.cat or active_promo.target_cat == p.purp) %}
                 {% set disc_pct = active_promo.get('discount', 0) if promo_ok else (5 if user else 0) %}
                 {% if disc_pct > 0 %}
                 <div style="margin:4px 0 8px; display:flex; align-items:baseline; justify-content:center; gap:8px; flex-wrap:wrap;">
                     <span class="price" style="margin:0; font-size:21px; font-weight:800; color:#DC2626;">{{ (p.price * (100 - disc_pct) / 100)|round|int }} ₽</span>
-                    <span style="text-decoration:line-through; color:#9CA3AF; font-size:14px;">{{ p.price }} ₽</span>
+                    <span id="pr-old-{{ p.id }}" style="text-decoration:line-through; color:#9CA3AF; font-size:14px;">{{ p.price }} ₽</span>
                     <span style="background:#FEE2E2; color:#DC2626; font-size:11px; font-weight:800; padding:2px 6px; border-radius:5px;">−{{ disc_pct }}%</span>
                 </div>
                 {% else %}
-                <div class="price" style="margin:4px 0 8px;">{{ p.price }} ₽</div>
+                <div id="pr-reg-{{ p.id }}" class="price" style="margin:4px 0 8px;">{{ p.price }} ₽</div>
                 {% endif %}
-                <button type="button" class="btn-cart" data-pid="{{ p.id }}" data-pname="{{ p.name }}" data-pprice="{{ p.price }}" data-pstock="{{ p.stock if p.stock is defined else 1 }}" {{ 'disabled style="opacity:0.45; cursor:not-allowed;"' if (p.stock is defined and p.stock <= 0) else '' }} aria-label="Добавить в корзину: {{ p.name }}" title="Добавить в корзину" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px;" onclick="addCartBtn(this)">
+                <button type="button" class="btn-cart" id="btn-c-{{ p.id }}" data-pid="{{ p.id }}:0" data-pname="{{ p.name ~ (" (" ~ p.variants[0].label ~ ")" if p.variants else "") }}" data-pprice="{{ p.variants[0].price if p.variants else p.price }}" data-pstock="{{ p.stock if p.stock is defined else 1 }}" {{ 'disabled style="opacity:0.45; cursor:not-allowed;"' if (p.stock is defined and p.stock <= 0) else '' }} aria-label="Добавить в корзину: {{ p.name }}" title="Добавить в корзину" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px;" onclick="addCartBtn(this)">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 </button>
                 {% if is_admin %}
@@ -107,4 +114,22 @@
     </div>
 </div>
 
+<script>
+function setCardVar(sel, pid, disc) {
+  let opt = sel.options[sel.selectedIndex], pr = Number(opt.dataset.price), lbl = opt.dataset.label, st = opt.dataset.stock;
+  let b = document.getElementById("btn-c-" + pid);
+  if (b) {
+    let baseName = b.dataset.pname.split(" (")[0];
+    b.dataset.pid = pid + ":" + sel.value;
+    b.dataset.pname = baseName + " (" + lbl + ")";
+    b.dataset.pprice = pr;
+    b.dataset.pstock = st;
+    if (typeof syncCartBtns === "function") syncCartBtns();
+  }
+  let dEl = document.getElementById("pr-disc-" + pid), oEl = document.getElementById("pr-old-" + pid), rEl = document.getElementById("pr-reg-" + pid);
+  if (dEl) dEl.innerText = Math.round(pr * (100 - disc) / 100) + " ₽";
+  if (oEl) oEl.innerText = pr + " ₽";
+  if (rEl) rEl.innerText = pr + " ₽";
+}
+</script>
 {% endblock %}

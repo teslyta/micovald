@@ -10,7 +10,7 @@
 
 2. **Распаковка и настройка на сервере:**
    ```bash
-   mkdir -p ~/mikovald && tar -xzf micovald_prod_*.tar.gz -C ~/mikovald
+   tar -xzf micovald_prod.tar.gz -C ~
    cd ~/mikovald
    cp integrations.example.txt integrations.txt
    nano integrations.txt

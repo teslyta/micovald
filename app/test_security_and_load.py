@@ -126,7 +126,11 @@ def run_security_tests():
         r13 = client.post("/order/create", data={"fio": "Иванов Иван", "phone": "+7 (999) 111-22-33", "email": "b@example.com", "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 1", "delivery_type": "pochta", "total": "1", "cart_json": '[{"id": 1, "qty": 1}]'}, follow_redirects=False)
         assert r13.status_code == 303 and "ordered=1" in r13.headers.get("location", ""), "SEC-13 FAIL"
         recs = get_records()
-        assert recs[0]["amount"] == int(pb[0]["price"]) + 350, "SEC-13 FAIL: Price tampered"
+        from promos import get_active_promo
+        _ap13 = get_active_promo()
+        _d13 = int(_ap13.get("discount", 0)) if _ap13 and (not _ap13.get("target_cat") or _ap13.get("target_cat") in (pb[0].get("cat"), pb[0].get("purp"))) else 0
+        _exp13 = round(int(pb[0]["variants"][0]["price"] if pb[0].get("variants") else pb[0]["price"]) * (100 - _d13) / 100) + 350
+        assert recs[0]["amount"] == _exp13, f"SEC-13 FAIL: Price tampered ({recs[0]['amount']} != {_exp13})"
         save_records([r for r in recs if r.get("id") != recs[0]["id"]])
     finally:
         atomic_save(PROD_FILE, pb)

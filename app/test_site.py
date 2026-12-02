@@ -37,7 +37,9 @@ def run_tests():
         assert client.get(secret_path, follow_redirects=False).status_code in (303, 403, 404), f"Утечка {secret_path}!"
     assert client.get("/promos").status_code == 200, "Ошибка страницы /promos"
     assert client.get("/data/promos.json", follow_redirects=False).status_code in (303, 403, 404), "Утечка promos.json!"
-    from promos import save_promo, get_active_promo, archive_promo
+    from promos import save_promo
+    from store import get_products
+    from promos import get_active_promo, archive_promo
     save_promo(0, "Тест акция", "Условия теста", 15, "2020-01-01", "2020-01-02")
     assert get_active_promo() is None, "Просроченная акция не ушла в архив!"
     home_html = client.get("/").text
@@ -322,3 +324,20 @@ print("AT_48_ADMIN_VARIANTS_EDITOR_OK")
 
 assert "otp_codes.json" in open("/app/security.py", encoding="utf-8").read() and "Остатки на складе по фасовкам" in open("/app/templates/owner.html", encoding="utf-8").read(), "AT-49 failed"
 print("AT_49_MULTIWORKER_2FA_AND_STOCK_REPORT_OK")
+
+# AT-50: Promo discount price & variant JS recalculation integrity
+_pf50 = pathlib.Path("/app/data/promos.json")
+_pb50 = _pf50.read_text(encoding="utf-8") if _pf50.exists() else "[]"
+try:
+    from promos import save_promo
+    from store import get_products
+    save_promo(0, "Тест акция 10%", "Проверка цен", 10, "2020-01-01", "2099-12-31", "")
+    _h50 = client.get("/").text
+    _p50 = get_products()[0]
+    _bp50 = int(_p50["variants"][0]["price"] if _p50.get("variants") else _p50["price"])
+    assert f'onchange="setCardVar(this, {_p50["id"]}, 10)"' in _h50, "AT-50 FAIL: disc_pct missing in onchange"
+    assert f'id="pr-disc-{_p50["id"]}"' in _h50 and f'id="pr-old-{_p50["id"]}"' in _h50, "AT-50 FAIL: price IDs missing"
+    assert f'>{_bp50} ₽</span>' in _h50 and f'>{round(_bp50 * 0.9)} ₽</span>' in _h50, "AT-50 FAIL: mismatch between base price and discounted price"
+    print("AT_50_PROMO_VARIANT_PRICE_SYNC_OK")
+finally:
+    _pf50.write_text(_pb50, encoding="utf-8")

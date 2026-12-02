@@ -370,3 +370,10 @@ print("AT_57_TO_58_MANUAL_QTY_AND_CART_SUMMARY_OK")
 
 assert "основатель и производитель MICOVALD" in client.get("/").text and client.get("/media/Vera.png").status_code == 200, "AT-59 FAIL"
 print("AT_59_FOUNDER_PERSONAL_BRAND_BANNER_OK")
+
+# AT-60: Layout symmetry & alignment check (full-width catalog flex column, line-break in founder quote, CTA inside about card)
+_h60 = client.get("/").text
+assert 'style="flex:1; min-width:0;"' in _h60 and "<br>Подскажу решение" in _h60, "AT-60 FAIL: home layout alignment"
+_a60 = client.get("/about").text
+assert "💬 Написать Вере" in _a60 and _a60.index("💬 Написать Вере") < _a60.index("Новости сообщества ВКонтакте"), "AT-60 FAIL: about CTA alignment"
+print("AT_60_LAYOUT_SYMMETRY_AND_ALIGNMENT_OK")

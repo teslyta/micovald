@@ -237,7 +237,7 @@
 function getCleanCart() {
     try {
         return JSON.parse(localStorage.getItem('mico_cart_final') || '[]')
-            .filter(x => x && typeof x.name === 'string' && x.name.trim().length > 0 && Number(x.price) > 0);
+            .filter(x => x && x.id && String(x.id) !== 'NaN' && typeof x.name === 'string' && x.name.trim().length > 0 && Number(x.price) > 0);
     } catch (e) { return []; }
 }
 let cart = getCleanCart();
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => { updCount(); syncCartBtns()
 window.addEventListener('pageshow', () => { updCount(); syncCartBtns(); syncFavs(); });
 updCount(); syncCartBtns(); syncFavs();
 </script>
-<script src="/media/app.js?v=32"></script>
+<script src="/media/app.js?v=34"></script>
 
 <div id="ru-gibberish-alert" style="display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#FEF2F2; border:1px solid #DC2626; color:#991B1B; padding:12px 18px; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.16); z-index:9999; font-size:14px; font-weight:600; max-width:92vw; text-align:center;">
   ⚠ Пожалуйста, введите осмысленный текст на русском языке (обнаружен случайный набор букв с клавиатуры).

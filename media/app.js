@@ -12,7 +12,7 @@ window.escapeHtml = window.escapeHtml || function(s) {
     function getCleanCart() {
         try {
             return JSON.parse(localStorage.getItem('mico_cart_final') || '[]')
-                .filter(x => x && typeof x.name === 'string' && x.name.trim().length > 0 && Number(x.price) > 0);
+                .filter(x => x && x.id && String(x.id) !== 'NaN' && typeof x.name === 'string' && x.name.trim().length > 0 && Number(x.price) > 0);
         } catch (e) { return []; }
     }
     window.updCount = function() {

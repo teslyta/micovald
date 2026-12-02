@@ -144,7 +144,7 @@ function sync() {
     let disc = 0;
     let appliedPromo = false;
     sel.forEach(i => {
-        let cats = prodCats[String(i.id)] || [];
+        let cats = prodCats[String(i.id).split(":")[0]] || [];
         let matchPromo = promoPct > 0 && (!promoCat || cats.includes(promoCat));
         let basePct = IS_AUTH ? 5 : 0;
         let bestPct = matchPromo ? Math.max(promoPct, basePct) : basePct;

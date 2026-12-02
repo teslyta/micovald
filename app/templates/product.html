@@ -293,10 +293,7 @@ function pickProdVar(btn, pid, idx, pr, lbl, st, disc) {
     let stLine = document.getElementById('prod-stock-line');
     let maxSt = Number((btn && btn.dataset.pstock) || (stLine && stLine.dataset.max) || 0);
     if (stLine && maxSt > 0) {
-      let left = Math.max(0, maxSt - qty);
-      stLine.innerText = qty > 1
-        ? ('✓ В наличии на складе: ' + maxSt + ' шт. (останется ' + left + ' шт.)')
-        : ('✓ В наличии на складе: ' + maxSt + ' шт.');
+      stLine.innerText = '✓ В наличии на складе: ' + maxSt + ' шт.';
     }
     document.querySelectorAll('span, small, div').forEach(el => {
       if (el.children.length === 0 && /^\((доступно|останется)/.test(el.innerText.trim())) {

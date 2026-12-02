@@ -1,0 +1,49 @@
+================================================================================
+MICOVALD (v1.2 FINAL) — ИТОГИ ДНЯ 6 (02.12.2026) И ПАМЯТКА ДЛЯ СЛЕДУЮЩЕЙ СЕССИИ
+================================================================================
+Репозиторий GitHub: https://github.com
+Автор и архитектор: Сивкова Ольга | AI-соавтор: Google AI (Gemini)
+
+1. ЧТО СДЕЛАНО ЗА ДЕНЬ 6 (02.12.2026):
+- Аудит безопасности OWASP Top 10 / Bug Bounty 2025-2026 (SEC-01..20):
+  * Серверный пересчёт цен и скидок (SEC-13).
+  * Атомарная блокировка остатков по фасовкам через fcntl.flock (SEC-14, CONC-01: 20 параллельных заказов на stock=5).
+  * HMAC-подпись гостевого чата против IDOR (SEC-15).
+  * Защита выгрузок КУДиР и склада от CSV Formula Injection (SEC-16).
+  * Усиление Caddyfile.prod (SEC-17), Mass Assignment guard (SEC-18), Order rate-limit (SEC-19), защита от HPP/float-qty и дублей в корзине (SEC-20).
+- Производительность и DevOps (OPS-01..04, PERF-01):
+  * Запуск Docker от непривилегированного USER appuser + HEALTHCHECK.
+  * 4 воркера Uvicorn (--workers 4) + неблокирующая отправка Email/SMS.
+  * Общее хранилище кодов 2FA (/app/data/otp_codes.json) между всеми 4 воркерами.
+- Продуктовый UX и личный бренд производителя (Веры) (AT-42..60):
+  * Выпадающий список фасовок и веса с мгновенным пересчётом цены и акции в каталоге и карточке товара.
+  * Ручной ввод количества товара с ограничением по остатку на складе в карточке и корзине.
+  * Динамический пересчёт итоговой суммы за N шт. и оставшегося лимита доступности в карточке товара.
+  * Прозрачная сводка под списком товаров в корзине (Товары + Доставка - Скидка = Итого, зачёркнутые цены без скидки).
+  * Автосверка остатков при открытии корзины (/api/stock-map), живой поиск (/api/search-suggest), блок «С этим товаром покупают», прогресс-бар бесплатной доставки.
+  * Складской отчёт по фасовкам и общему весу в граммах/кг (/owner?tab=stock + /owner/stock.csv).
+  * Плашка личного бренда основателя Веры (/media/Vera.png) на главной странице и CTA «Написать Вере» на /about.
+- QA-автоматизация: 85 автоматических проверок (AT-01..60, SEC-01..20, OPS-01..04, PERF-01, CONC-01, Load Test), покрытие ~98.6%.
+
+2. КЛЮЧЕВЫЕ ФАЙЛЫ, РОУТЫ И ПЕРЕМЕННЫЕ ДЛЯ СЛЕДУЮЩЕЙ СЕССИИ:
+- Backend: app/main.py, app/store.py, app/security.py, app/promos.py, app/reviews.py, app/db_guard.py, app/finance.py, app/notifier.py
+- Тесты: app/test_site.py (AT-01..60), app/test_security_and_load.py (SEC-01..20, OPS-01..04, PERF-01, CONC-01)
+- Шаблоны: app/templates/base.html, home.html, product.html, cart.html, owner.html, account.html, about.html, encyclopedia.html, farmers.html
+- Данные (JSON в Docker volume /app/data): products.json, orders.json (records.json), users.json, promos.json, otp_codes.json, analytics.json, chats.json
+- Скрипты управления:
+  * ./start.sh — запуск стека + автопрогон тестов
+  * ./save.sh "описание" — локальный бэкап + git commit & push на GitHub
+  * ./pack_for_prod.sh — сборка архива для переноса на боевой сервер (Beget/Timeweb)
+  * ./deploy_prod.sh — деплой на боевой сервер с HTTPS (Caddyfile.prod)
+  * python3 app/switch_to_yookassa.py — переключение на боевой эквайринг ЮKassa
+- Переменные окружения / интеграции (integrations.txt / .env):
+  * OWNER_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS (почта и 2FA)
+  * SMS_RU_API_ID (СМС-коды 2FA через sms.ru)
+  * DADATA_API_KEY (подсказки адресов и индексов)
+  * VK_SERVICE_TOKEN, VK_GROUP_DOMAIN (лента новостей ВК на /about)
+  * YOOKASSA_SHOP_ID, YOOKASSA_SECRET_KEY (боевая оплата)
+
+3. ЧТО МОЖНО СДЕЛАТЬ НА СЛЕДУЮЩЕМ ЭТАПЕ:
+- Подключить боевые ключи в integrations.txt (ЮKassa, DaData, SMTP/SMS.RU) и выкатить на VPS через ./pack_for_prod.sh -> ./deploy_prod.sh.
+- Заполнить актуальные реальные остатки по всем фасовкам через редактор в кабинете владельца или /owner?tab=stock.
+================================================================================

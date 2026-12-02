@@ -886,55 +886,92 @@ def api_suggest_addr(q: str = "", zip_code: str = ""):
 
 @app.get("/catalog.pdf")
 async def download_catalog_pdf():
-    import io
+    import io, textwrap
     from fastapi.responses import Response
     from PIL import Image, ImageDraw, ImageFont
 
     W, H = 1240, 1754
     try:
-        f_hdr = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 26)
-        f_sub = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 16)
+        f_hdr = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 25)
+        f_sub = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 15)
         f_title = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 20)
-        f_txt = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 15)
+        f_bold = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 14)
+        f_txt = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 14)
     except Exception:
-        f_hdr = f_sub = f_title = f_txt = ImageFont.load_default()
+        f_hdr = f_sub = f_title = f_bold = f_txt = ImageFont.load_default()
 
     def new_page():
         pg = Image.new("RGB", (W, H), "#FFFFFF")
         d = ImageDraw.Draw(pg)
-        d.rectangle([0, 0, W, 120], fill="#133829")
-        d.text((44, 24), "MICOVALD — Каталог и прайс-лист продукции", fill="#FFFFFF", font=f_hdr)
-        d.text((44, 68), "Почвенные биосубстраты • Производитель: Вера (г. Санкт-Петербург) • ВК: https://vk.ru", fill="#C6DDD0", font=f_sub)
-        d.text((44, H - 45), "Продукция не относится к пестицидам и агрохимикатам (109-ФЗ). Заказ онлайн на сайте MICOVALD.", fill="#6B7280", font=f_sub)
+        d.rectangle([0, 0, W, 116], fill="#133829")
+        d.text((44, 22), "MICOVALD — Полный каталог и прайс-лист продукции", fill="#FFFFFF", font=f_hdr)
+        d.text((44, 66), "Производитель: Вера (г. Санкт-Петербург)  •  Сообщество ВКонтакте: https://vk.ru", fill="#C6DDD0", font=f_sub)
+        d.text((44, H - 42), "Продукция не относится к пестицидам и агрохимикатам (109-ФЗ). Оформление заказов и чат с производителем на сайте MICOVALD.", fill="#6B7280", font=f_txt)
         return pg, d
 
     pages = []
     pg, d = new_page()
-    y = 148
+    y = 140
+
     for idx, p in enumerate(get_products()):
-        if y + 185 > H - 70:
+        variants = p.get("variants") or []
+        v_str = "; ".join([f"{v.get('label', '')} — {v.get('price', '')} ₽ (остаток: {v.get('stock', p.get('stock', 0))} шт.)" for v in variants]) if variants else f"Стандартная упаковка — {p.get('price', '')} ₽ (остаток: {p.get('stock', 0)} шт.)"
+        v_lines = textwrap.wrap(f"Фасовки и цены: {v_str}", width=92)
+
+        desc_raw = str(p.get("desc") or "").strip()
+        d_lines = []
+        for para in desc_raw.splitlines():
+            if para.strip():
+                d_lines.extend(textwrap.wrap(para.strip(), width=96))
+
+        specs = p.get("specs") or {}
+        s_lines = []
+        if isinstance(specs, dict) and specs:
+            spec_items = [f"{k}: {v}" for k, v in specs.items() if str(v).strip()]
+            if spec_items:
+                s_lines = textwrap.wrap("Характеристики: " + "  |  ".join(spec_items), width=94)
+
+        total_lines = 2 + len(v_lines) + len(d_lines) + len(s_lines)
+        card_h = max(185, 58 + total_lines * 21 + 18)
+
+        if y + card_h > H - 64:
             pages.append(pg)
             pg, d = new_page()
-            y = 148
-        d.rounded_rectangle([44, y, W - 44, y + 172], radius=12, fill="#F8FAF9", outline="#C6DDD0", width=2)
+            y = 140
+
+        d.rounded_rectangle([44, y, W - 44, y + card_h], radius=12, fill="#F8FAF9", outline="#C6DDD0", width=2)
+
         img_rel = str(p.get("img") or "").lstrip("/")
         img_fs = Path("/app") / img_rel
         if img_fs.exists():
             try:
                 im = Image.open(img_fs).convert("RGB")
-                im.thumbnail((140, 144))
-                pg.paste(im, (58, y + 14))
+                im.thumbnail((148, 156))
+                pg.paste(im, (58, y + 16))
             except Exception:
                 pass
-        d.text((216, y + 16), f"{idx + 1}. {p.get('name', '')}", fill="#133829", font=f_title)
-        d.text((216, y + 48), f"Категория: {p.get('cat', '')}  |  Назначение: {p.get('purp', 'Универсальное')}", fill="#2E7D32", font=f_sub)
-        variants = p.get("variants") or []
-        v_str = "; ".join([f"{v.get('label', '')} — {v.get('price', '')} ₽" for v in variants[:3]]) if variants else f"Стандарт — {p.get('price', '')} ₽"
-        d.text((216, y + 76), f"Фасовки и цены: {v_str[:82]}", fill="#1F2937", font=f_sub)
-        desc = str(p.get("desc") or "").replace("\n", " ")[:90]
-        d.text((216, y + 104), desc + ("..." if len(str(p.get("desc") or "")) > 90 else ""), fill="#4B5563", font=f_txt)
-        d.text((216, y + 132), f"Наличие на складе: {p.get('stock', 0)} шт.", fill="#133829", font=f_sub)
-        y += 188
+
+        cy = y + 16
+        d.text((222, cy), f"{idx + 1}. {p.get('name', '')}", fill="#133829", font=f_title)
+        cy += 30
+        d.text((222, cy), f"Категория: {p.get('cat', '')}   |   Назначение: {p.get('purp', 'Универсальное')}", fill="#2E7D32", font=f_bold)
+        cy += 24
+
+        for line in v_lines:
+            d.text((222, cy), line, fill="#111827", font=f_bold)
+            cy += 21
+        cy += 4
+
+        for line in d_lines:
+            d.text((222, cy), line, fill="#374151", font=f_txt)
+            cy += 20
+        if s_lines:
+            cy += 4
+            for line in s_lines:
+                d.text((222, cy), line, fill="#133829", font=f_txt)
+                cy += 20
+
+        y += card_h + 14
 
     pages.append(pg)
     buf = io.BytesIO()

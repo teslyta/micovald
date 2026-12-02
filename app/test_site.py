@@ -294,3 +294,9 @@ def _cleanup_after_tests():
     print("🧹 ТЕСТОВЫЕ ДАННЫЕ УДАЛЕНЫ ИЗ БД!")
 
 _cleanup_after_tests()
+
+# AT-39..AT-41: UX без ложных срабатываний + SEO meta description + Schema.org Product
+assert is_gibberish_text("Мкртчян") == "" and is_gibberish_text("КФХ Пчёлка") == "", "AT-39 failed"
+assert 'name="description"' in _c.get("/").text, "AT-40 failed"
+assert "application/ld+json" in _c.get("/product/1").text, "AT-41 failed"
+print("AT_39_TO_41_UX_AND_SEO_OK")

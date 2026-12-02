@@ -154,7 +154,7 @@ function addProdWithQty(btn) {
     localStorage.setItem('mico_ship_pref', document.getElementById('prod-ship').value);
     addCartBtn(btn, q);
 }
-document.addEventListener('DOMContentLoaded', () => { syncFavs(); syncCartBtns(); let s = localStorage.getItem('mico_ship_pref'); if (s && document.getElementById('prod-ship')) { document.getElementById('prod-ship').value = s; updShipHint(); } });
+document.addEventListener('DOMContentLoaded', () => { if(new URLSearchParams(location.search).get('tab')==='specs'){ let b=document.querySelectorAll('.ptab-btn')[1]; if(b) openPTab(b,'tab-specs'); } syncFavs(); syncCartBtns(); let s = localStorage.getItem('mico_ship_pref'); if (s && document.getElementById('prod-ship')) { document.getElementById('prod-ship').value = s; updShipHint(); } });
 </script>
 
 <section id="reviews" style="margin-top:24px; background:#fff; border:1px solid #D5E4DC; border-radius:12px; padding:18px;">

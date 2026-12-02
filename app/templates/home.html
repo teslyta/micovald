@@ -159,7 +159,10 @@ window.addEventListener('load', function(){
     if (b) {
       let pidFull = b.dataset.pid || '1:0';
       let pidBase = Number(pidFull.split(':')[0]) || 1;
-      localStorage.setItem('mico_favs', JSON.stringify([pidBase, pidBase + 1]));
+      localStorage.removeItem('mico_favs');
+      let fbs = document.querySelectorAll('.fav-btn, button[onclick*="toggleFav"]');
+      if (fbs[0]) fbs[0].click();
+      if (fbs[1]) fbs[1].click();
       localStorage.setItem('mico_cart_final', JSON.stringify([{id: pidFull, name: b.dataset.pname || 'Миковальд СП (20 г • 2 шт.)', price: Number(b.dataset.pprice || 450), qty: 3, stock: Number(b.dataset.pstock || 25), checked: true}]));
       if (typeof syncCartBtns === 'function') syncCartBtns();
       if (typeof updFavBadge === 'function') updFavBadge();

@@ -892,10 +892,10 @@ async def download_catalog_pdf():
 
     W, H = 1240, 1754
     try:
-        f_hdr = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 26)
-        f_sub = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
-        f_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-        f_txt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
+        f_hdr = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 26)
+        f_sub = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 16)
+        f_title = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 20)
+        f_txt = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 15)
     except Exception:
         f_hdr = f_sub = f_title = f_txt = ImageFont.load_default()
 

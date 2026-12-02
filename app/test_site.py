@@ -377,3 +377,6 @@ assert 'style="flex:1; min-width:0;"' in _h60 and "<br>Подскажу реше
 _a60 = client.get("/about").text
 assert "💬 Написать Вере" in _a60 and _a60.index("💬 Написать Вере") < _a60.index("Новости сообщества ВКонтакте"), "AT-60 FAIL: about CTA alignment"
 print("AT_60_LAYOUT_SYMMETRY_AND_ALIGNMENT_OK")
+
+assert "основатель и производитель MICOVALD" in client.get("/encyclopedia").text and "📚 Лекции" not in client.get("/encyclopedia").text.split("основатель и производитель MICOVALD")[1][:600] and "основатель и производитель MICOVALD" in client.get("/farmers").text, "AT-61 FAIL"
+print("AT_61_VERA_BANNER_IN_LECTURES_AND_FARMERS_OK")

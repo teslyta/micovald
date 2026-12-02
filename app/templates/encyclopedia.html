@@ -1,5 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
+<div style="background:linear-gradient(135deg, #F3F8F5 0%, #FFFFFF 100%); border:1px solid #C6DDD0; border-left:4px solid #2E7D32; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+  <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:240px;">
+    <img src="/media/Vera.png" alt="Вера — основатель и производитель MICOVALD" onerror="this.style.display='none';" style="width:54px; height:54px; border-radius:50%; object-fit:cover; object-position:center top; border:2px solid #2E7D32; flex-shrink:0;">
+    <div style="font-size:13px; color:#1F2937; line-height:1.4;">
+      <div style="font-weight:800; color:#133829; font-size:14px;">Вера — основатель и производитель MICOVALD <span style="font-weight:500; color:#4B5563; font-size:12px;">(г. Санкт-Петербург)</span></div>
+      <div style="color:#374151; margin-top:2px;">«Я лично отвечаю за рецептуру и качество каждой партии биосубстратов.<br>Подскажу решение под вашу почву и культуру».</div>
+    </div>
+  </div>
+  <div>
+    <a href="/chat" style="background:#133829; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:12.5px; font-weight:700; white-space:nowrap; display:inline-block;">💬 Написать Вере в чат</a>
+  </div>
+</div>
 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
     <h2 style="color:#133829;">Энциклопедия и лекции</h2>
     {% if is_admin and undo %}<form action="/owner/undo" method="post" style="display:inline;"><button style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;">↩ Отменить: {{ undo.label }}</button></form>{% endif %}

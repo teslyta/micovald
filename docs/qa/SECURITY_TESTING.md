@@ -25,7 +25,7 @@
 | **SEC-13** | Client-Side Price Tampering | Игнорирование `total` из браузера; полный пересчёт цен, скидок (5% / акции) и доставки на сервере | ✅ PASS |
 | **SEC-14** | Race Condition (Concurrency Stock Lock) | Межпроцессная блокировка `fcntl.flock` в `reserve_stock()` при 5 одновременных покупках товара с `stock=1` | ✅ PASS |
 | **SEC-15** | IDOR в гостевом чате | Криптографическая HMAC-подпись куки `guest_chat_id` с привязкой к `User-Agent` | ✅ PASS |
-| **SEC-16** | CSV Injection в отчёте КУДиР ФНС | Экранирование опасных префиксов (`=cmd|'/C calc'!A0`) при генерации файла `export_kudir_csv()` | ✅ PASS |
+| **SEC-16** | CSV Injection в отчёте КУДиР ФНС | Экранирование опасных префиксов (`=cmd\|'/C calc'!A0`) при генерации файла `export_kudir_csv()` | ✅ PASS |
 | **SEC-17** | Production Hardening (`Caddyfile.prod`) | Блокировка доступа к `/data/`, `/backups/`, `/app/`, `.py`, `.json`, `.env` на уровне боевого прокси | ✅ PASS |
 
 ---

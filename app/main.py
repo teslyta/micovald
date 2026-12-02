@@ -605,12 +605,12 @@ async def owner_promo_save(request: Request, pid: int = Form(0), title: str = Fo
     if not is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))): return RedirectResponse("/login", 303)
     if check_stop_words(f"{title} {desc}"): return RedirectResponse("/owner?err=stop", 303)
     save_promo(pid, title, desc, discount, start_date, end_date, target_cat)
-    return RedirectResponse("/owner?tab=sec&msg=1", 303)
+    return RedirectResponse("/owner?tab=promos&msg=1", 303)
 
 @app.post("/owner/promo/archive/{pid}")
 async def owner_promo_arch(request: Request, pid: int):
     if is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))): archive_promo(pid)
-    return RedirectResponse("/owner?tab=sec&msg=1", 303)
+    return RedirectResponse("/owner?tab=promos&msg=1", 303)
 
 @app.get("/promos", response_class=HTMLResponse)
 async def promos_page(request: Request):

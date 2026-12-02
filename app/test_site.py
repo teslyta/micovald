@@ -354,3 +354,8 @@ _sg = client.get("/api/search-suggest?q=Мик")
 assert _sg.status_code == 200 and len(_sg.json()) >= 1 and "initInstantSearch" in client.get("/").text, "AT-53 FAIL"
 assert "free-ship-banner" in client.get("/cart").text, "AT-54 FAIL"
 print("AT_52_TO_54_MARKETPLACE_FEATURES_OK")
+
+# AT-55: Dynamic total price & unit-price note recalculation on quantity change in product card
+_p55_html = client.get(f"/product/{get_products()[0]['id']}").text
+assert 'id="prod-qty-note"' in _p55_html and "initProdQtyPriceSync" in _p55_html, "AT-55 FAIL"
+print("AT_55_PRODUCT_QTY_TOTAL_SYNC_OK")

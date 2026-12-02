@@ -44,13 +44,14 @@
             <div style="background:#F8FAF9; border:1px solid #E2EBE6; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
                 {% if disc_pct > 0 %}
                 <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
-                    <span style="font-size:28px; font-weight:800; color:#DC2626;">{{ (p.price * (100 - disc_pct) / 100)|round|int }} ₽</span>
-                    <span style="text-decoration:line-through; color:#9CA3AF; font-size:16px;">{{ p.price }} ₽</span>
+                    <span id="prod-disc-price" style="font-size:28px; font-weight:800; color:#DC2626;">{{ (p.price * (100 - disc_pct) / 100)|round|int }} ₽</span>
+                    <span id="prod-old-price" style="text-decoration:line-through; color:#9CA3AF; font-size:16px;">{{ p.price }} ₽</span>
                     <span style="background:#FEE2E2; color:#DC2626; font-size:12px; font-weight:800; padding:2px 8px; border-radius:6px;">−{{ disc_pct }}%</span>
                 </div>
                 {% else %}
-                <div style="font-size:26px; font-weight:800; color:#133829;">{{ p.price }} ₽</div>
+                <div id="prod-reg-price" style="font-size:26px; font-weight:800; color:#133829;">{{ p.price }} ₽</div>
                 {% endif %}
+                <div id="prod-qty-note" style="font-size:13px; color:#2E7D32; font-weight:700; margin-top:4px; display:none;"></div>
                 <div style="font-size:13px; color:{{ '#2E7D32' if st_qty > 0 else '#DC2626' }}; font-weight:700; margin-top:4px;">{{ '✓ В наличии на складе: ' ~ st_qty ~ ' шт.' if st_qty > 0 else '✕ Временно нет в наличии' }}</div>
             </div>
             {% if p.variants %}
@@ -250,5 +251,52 @@ function pickProdVar(btn, pid, idx, pr, lbl, st, disc) {
   </div>
 </div>
 {% endif %}
+
+
+<script>
+(function initProdQtyPriceSync(){
+  function refreshProdTotal(){
+    let btn = document.getElementById('prod-add-btn') || document.querySelector('.btn-cart[data-pprice]');
+    let qInp = document.getElementById('prod-qty') || document.querySelector('input[type="number"][min="1"]');
+    let qSpan = document.querySelector('.qty-val, #p-qty-val');
+    let qty = qInp ? (parseInt(qInp.value, 10) || 1) : (qSpan ? (parseInt(qSpan.innerText, 10) || 1) : 1);
+    if (qty < 1) qty = 1;
+    let unitBase = btn ? Number(btn.dataset.pprice || 0) : 0;
+    if (!unitBase) return;
+    let sel = document.getElementById('prod-var-sel') || document.querySelector('select[onchange*="setProdVar"]');
+    let disc = 0;
+    if (sel && sel.getAttribute('onchange')) {
+      let m = sel.getAttribute('onchange').match(/,\s*(\d+)\s*\)/);
+      if (m) disc = Number(m[1]) || 0;
+    } else {
+      let badge = document.querySelector('[style*="FEE2E2"]');
+      if (badge) { let bm = badge.innerText.match(/(\d+)/); if (bm) disc = Number(bm[1]) || 0; }
+    }
+    let unitFinal = disc > 0 ? Math.round(unitBase * (100 - disc) / 100) : unitBase;
+    let totFinal = unitFinal * qty;
+    let totBase = unitBase * qty;
+    let dEl = document.getElementById('prod-disc-price');
+    let oEl = document.getElementById('prod-old-price');
+    let rEl = document.getElementById('prod-reg-price');
+    let noteEl = document.getElementById('prod-qty-note');
+    if (dEl) dEl.innerText = totFinal.toLocaleString('ru-RU') + ' ₽';
+    if (oEl) oEl.innerText = totBase.toLocaleString('ru-RU') + ' ₽';
+    if (rEl) rEl.innerText = totBase.toLocaleString('ru-RU') + ' ₽';
+    if (noteEl) {
+      if (qty > 1) {
+        noteEl.style.display = 'block';
+        noteEl.innerText = 'Итого за ' + qty + ' шт. (по ' + unitFinal.toLocaleString('ru-RU') + ' ₽ / шт.)';
+      } else {
+        noteEl.style.display = 'none';
+      }
+    }
+  }
+  document.addEventListener('click', function(e){
+    if (e.target && (e.target.closest('button') || e.target.tagName === 'BUTTON')) setTimeout(refreshProdTotal, 30);
+  });
+  document.addEventListener('change', function(){ setTimeout(refreshProdTotal, 30); });
+  document.addEventListener('input', function(){ setTimeout(refreshProdTotal, 30); });
+})();
+</script>
 
 {% endblock %}

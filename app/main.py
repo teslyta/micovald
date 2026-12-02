@@ -884,15 +884,13 @@ def api_suggest_addr(q: str = "", zip_code: str = ""):
             pass
     return {"items": out[:15]}
 
-@app.get("/catalog.pdf")
-async def download_catalog_pdf():
+def _render_catalog_pdf_bytes(prods_list, edition_label: str) -> bytes:
     import io, textwrap
-    from fastapi.responses import Response
     from PIL import Image, ImageDraw, ImageFont
 
     W, H = 1240, 1754
     try:
-        f_hdr = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 25)
+        f_hdr = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 24)
         f_sub = ImageFont.truetype("/app/media/fonts/DejaVuSans.ttf", 15)
         f_title = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 20)
         f_bold = ImageFont.truetype("/app/media/fonts/DejaVuSans-Bold.ttf", 14)
@@ -903,17 +901,17 @@ async def download_catalog_pdf():
     def new_page():
         pg = Image.new("RGB", (W, H), "#FFFFFF")
         d = ImageDraw.Draw(pg)
-        d.rectangle([0, 0, W, 116], fill="#133829")
-        d.text((44, 22), "MICOVALD — Полный каталог и прайс-лист продукции", fill="#FFFFFF", font=f_hdr)
+        d.rectangle([0, 0, W, 118], fill="#133829")
+        d.text((44, 20), f"MICOVALD — Каталог продукции ({edition_label})", fill="#FFFFFF", font=f_hdr)
         d.text((44, 66), "Производитель: Вера (г. Санкт-Петербург)  •  Сообщество ВКонтакте: https://vk.ru", fill="#C6DDD0", font=f_sub)
-        d.text((44, H - 42), "Продукция не относится к пестицидам и агрохимикатам (109-ФЗ). Оформление заказов и чат с производителем на сайте MICOVALD.", fill="#6B7280", font=f_txt)
+        d.text((44, H - 42), "Продукция не относится к пестицидам и агрохимикатам (109-ФЗ). Актуальный заказ онлайн на сайте MICOVALD.", fill="#6B7280", font=f_txt)
         return pg, d
 
     pages = []
     pg, d = new_page()
     y = 140
 
-    for idx, p in enumerate(get_products()):
+    for idx, p in enumerate(prods_list):
         variants = p.get("variants") or []
         v_str = "; ".join([f"{v.get('label', '')} — {v.get('price', '')} ₽ (остаток: {v.get('stock', p.get('stock', 0))} шт.)" for v in variants]) if variants else f"Стандартная упаковка — {p.get('price', '')} ₽ (остаток: {p.get('stock', 0)} шт.)"
         v_lines = textwrap.wrap(f"Фасовки и цены: {v_str}", width=92)
@@ -976,4 +974,47 @@ async def download_catalog_pdf():
     pages.append(pg)
     buf = io.BytesIO()
     pages[0].save(buf, "PDF", resolution=150.0, save_all=True, append_images=pages[1:])
-    return Response(content=buf.getvalue(), media_type="application/pdf", headers={"Content-Disposition": "attachment; filename=MICOVALD_Catalog.pdf"})
+    return buf.getvalue()
+
+def _get_prev_month_products():
+    import json
+    prev_f = Path("/app/data/catalog_prev_month.json")
+    if not prev_f.exists():
+        cur = get_products()
+        prev_f.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
+        return cur
+    try:
+        return json.loads(prev_f.read_text(encoding="utf-8"))
+    except Exception:
+        return get_products()
+
+@app.get("/catalog.pdf")
+async def download_catalog_pdf():
+    from fastapi.responses import Response
+    _get_prev_month_products()
+    pdf_bytes = _render_catalog_pdf_bytes(get_products(), "Актуальный выпуск • Декабрь 2026")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=MICOVALD_Catalog_Actual.pdf", "Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+    )
+
+@app.get("/catalog-prev.pdf")
+async def download_catalog_prev_pdf():
+    from fastapi.responses import Response
+    prev_prods = _get_prev_month_products()
+    pdf_bytes = _render_catalog_pdf_bytes(prev_prods, "Выпуск прошлого месяца • Ноябрь 2026")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=MICOVALD_Catalog_Prev_Month.pdf", "Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+    )
+
+@app.post("/owner/catalog-archive-snapshot")
+async def snapshot_prev_month_catalog(request: Request):
+    import json
+    u = get_cur_user(request)
+    if not is_admin_user(u):
+        return RedirectResponse("/login", 303)
+    Path("/app/data/catalog_prev_month.json").write_text(json.dumps(get_products(), ensure_ascii=False, indent=2), encoding="utf-8")
+    return RedirectResponse("/owner?tab=stock&msg=catalog_snap_ok", 303)

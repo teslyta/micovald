@@ -387,3 +387,31 @@ print("AT_62_VK_COMMUNITY_LINKS_OK")
 _r63 = client.get("/catalog.pdf")
 assert _r63.status_code == 200 and _r63.headers.get("content-type", "").startswith("application/pdf") and _r63.content.startswith(b"%PDF-") and len(_r63.content) > 25000, "AT-63 FAIL: PDF missing Cyrillic font or product images"
 print("AT_63_DYNAMIC_CATALOG_PDF_DOWNLOAD_OK")
+
+# AT-64: Verify /catalog.pdf dynamically reflects product creation, update, and deletion without stale cache
+_pdf_before = client.get("/catalog.pdf")
+assert "no-store" in _pdf_before.headers.get("cache-control", ""), "AT-64 FAIL: missing no-store header"
+_len_before = len(_pdf_before.content)
+
+_prods64 = load_products()
+_max_id64 = max([int(x.get("id", 0)) for x in _prods64] + [0]) + 1
+_prods64.append({"id": _max_id64, "name": "Тестовый субстрат AT-64", "cat": "Субстраты почвенные", "purp": "Теплица", "price": 999, "stock": 12, "desc": "Уникальное описание для проверки динамического обновления PDF-каталога при добавлении карточки товара.", "specs": {"Состав": "Биогумус 100%", "Фасовка": "50 г"}})
+save_products(_prods64)
+_pdf_added = client.get("/catalog.pdf").content
+assert len(_pdf_added) != _len_before, "AT-64 FAIL: /catalog.pdf did not update after adding product"
+
+_prods64[-1]["desc"] = "Обновлённое описание товара AT-64 с расширенными характеристиками и новой ценой."
+_prods64[-1]["price"] = 1250
+save_products(_prods64)
+_pdf_updated = client.get("/catalog.pdf").content
+assert _pdf_updated != _pdf_added, "AT-64 FAIL: /catalog.pdf did not update after editing product"
+
+_prods64 = [x for x in _prods64 if int(x.get("id", 0)) != _max_id64]
+save_products(_prods64)
+_pdf_deleted = client.get("/catalog.pdf").content
+assert len(_pdf_deleted) == _len_before, "AT-64 FAIL: /catalog.pdf did not revert after deleting product"
+print("AT_64_DYNAMIC_PDF_CRUD_SYNC_OK")
+
+_r65 = client.get("/catalog-prev.pdf")
+assert _r65.status_code == 200 and _r65.content.startswith(b"%PDF-") and len(_r65.content) > 25000, "AT-65 FAIL"
+print("AT_65_DUAL_PDF_CATALOG_VERSIONS_OK")

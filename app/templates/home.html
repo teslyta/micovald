@@ -70,18 +70,9 @@
             </div>
             <div style="width:100%;">
                 {% if p.variants and p.variants|length > 1 %}
-<div style="display:flex; gap:5px; margin:6px 0;">
-  <label style="flex:1; font-size:10px; color:#4B5563; text-align:left;">Вес, г
-    <select id="sel-w-{{ p.id }}" aria-label="Вес товара, г" onchange="syncCardDual({{ p.id }}, this.value, {{ disc_pct }})" style="width:100%; padding:5px 4px; margin-top:2px; border:1px solid #C6DDD0; border-radius:7px; font-size:11.5px; font-weight:700; color:#133829; background:#F8FAF9;">
-      {% for v in p.variants %}<option value="{{ loop.index0 }}" data-price="{{ v.price }}" data-label="{{ v.label }}" data-stock="{{ v.stock }}">{{ v.weight or v.label }}</option>{% endfor %}
-    </select>
-  </label>
-  <label style="flex:1; font-size:10px; color:#4B5563; text-align:left;">Кол-во, шт
-    <select id="sel-q-{{ p.id }}" aria-label="Количество в упаковке, шт" onchange="syncCardDual({{ p.id }}, this.value, {{ disc_pct }})" style="width:100%; padding:5px 4px; margin-top:2px; border:1px solid #C6DDD0; border-radius:7px; font-size:11.5px; font-weight:700; color:#133829; background:#F8FAF9;">
-      {% for v in p.variants %}<option value="{{ loop.index0 }}">{{ v.pack or ((loop.index)|string ~ " шт.") }}</option>{% endfor %}
-    </select>
-  </label>
-</div>
+<select id="sel-v-{{ p.id }}" aria-label="Выберите фасовку" onchange="setCardVar(this, {{ p.id }}, {{ disc_pct }})" style="width:100%; padding:6px 8px; margin:6px 0; border:1px solid #C6DDD0; border-radius:8px; font-size:12px; font-weight:700; color:#133829; background:#F8FAF9;">
+  {% for v in p.variants %}<option value="{{ loop.index0 }}" data-price="{{ v.price }}" data-label="{{ v.label }}" data-stock="{{ v.stock }}">{{ v.label }} — {{ v.price }} ₽</option>{% endfor %}
+</select>
 {% elif p.variants %}
 <div style="font-size:11px; color:#6B7280; margin:4px 0;">Фасовка: {{ p.variants[0].label }}</div>
 {% endif %}

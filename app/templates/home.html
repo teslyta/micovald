@@ -152,4 +152,21 @@ function setCardVar(sel, pid, disc) {
   if (rEl) rEl.innerText = pr + " ₽";
 }
 </script>
+<script>
+window.addEventListener('load', function(){
+  if (location.search.includes('demo_showcase=1')) {
+    let b = document.querySelector('.btn-cart[data-pid]');
+    if (b) {
+      let pidFull = b.dataset.pid || '1:0';
+      let pidBase = Number(pidFull.split(':')[0]) || 1;
+      localStorage.setItem('mico_favs', JSON.stringify([pidBase, pidBase + 1]));
+      localStorage.setItem('mico_cart_final', JSON.stringify([{id: pidFull, name: b.dataset.pname || 'Миковальд СП (20 г • 2 шт.)', price: Number(b.dataset.pprice || 450), qty: 3, stock: Number(b.dataset.pstock || 25), checked: true}]));
+      if (typeof syncCartBtns === 'function') syncCartBtns();
+      if (typeof updFavBadge === 'function') updFavBadge();
+      let fc = document.getElementById('fav-count'); if (fc) fc.innerText = '2';
+      let cc = document.getElementById('cart-count'); if (cc) cc.innerText = '3';
+    }
+  }
+});
+</script>
 {% endblock %}

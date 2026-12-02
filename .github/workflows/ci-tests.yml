@@ -26,5 +26,5 @@ jobs:
             {"id": 3, "slug": "substrates", "name": "Миковальд Нематостоп, комплект 5x20 г", "cat": "Субстраты почвенные", "purp": "Открытый грунт и сад", "price": 2432, "stock": 12, "img": "/media/products/p1.webp", "desc": "Биосубстрат для защиты корневой системы в открытом грунте."}
           ]
           JSON
-          docker build -t micovald-ci .
+          chmod -R 777 data media && docker build -t micovald-ci .
           docker run --user 1000:1000 --rm -v "$PWD/data:/app/data" -v "$PWD/media:/app/media" micovald-ci sh -c "python3 /app/test_site.py && python3 /app/test_security_and_load.py"

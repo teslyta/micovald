@@ -1,6 +1,12 @@
 import os, time, pathlib, subprocess, urllib.request
 
-BASE = next(u for u in ["http://127.0.0.1:8000", "http://127.0.0.1:8080", "http://127.0.0.1"] if urllib.request.urlopen(u + "/", timeout=2).status == 200)
+def _find_base():
+    for u in ["http://127.0.0.1:8889", "http://127.0.0.1", "http://127.0.0.1:8080"]:
+        try:
+            if urllib.request.urlopen(u + "/", timeout=2).status == 200: return u
+        except Exception: pass
+    raise RuntimeError("Server not reachable")
+BASE = _find_base()
 mp = pathlib.Path("app/main.py")
 orig = mp.read_text(encoding="utf-8")
 

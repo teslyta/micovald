@@ -27,10 +27,7 @@ https://github.com/teslyta/micovald/raw/main/docs/video/demo_micovald.mp4
 
 | Вход и защита 2FA | Кабинет администратора: чаты | Кабинет администратора: заказы и КУДиР |
 | :---: | :---: | :---: |
-| ![2FA ПК](docs/screenshots/04_pc_2fa.png) | ![Админ чаты ПК](docs/screenshots/05_pc_adm_chats.png) | ![Админ КУДиР ПК](docs/screenshots/06_pc_adm_orders.png)
-
-### Складской отчёт по фасовкам и общему весу (`/owner?tab=stock`)
-![Складской отчёт ПК](https://github.com) |
+| ![2FA ПК](docs/screenshots/04_pc_2fa.png) | ![Админ чаты ПК](docs/screenshots/05_pc_adm_chats.png) | ![Админ КУДиР ПК](docs/screenshots/06_pc_adm_orders.png) |
 
 ### Мобильная версия (Смартфон)
 

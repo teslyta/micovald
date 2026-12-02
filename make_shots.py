@@ -26,7 +26,7 @@ try:
         ("03_mob_cart.png", "/cart?demo_cart=1", "390,844"),
     ]
     for fn, path, sz in shots:
-        subprocess.run(["chromium-browser", "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--window-size={sz}", f"--screenshot=docs/screenshots/{fn}", BASE + path], check=True)
+        subprocess.run(["chromium-browser", "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=2000", f"--window-size={sz}", f"--screenshot=docs/screenshots/{fn}", BASE + path], check=True)
 finally:
     mp.write_text(orig, encoding="utf-8")
     subprocess.run(["docker", "compose", "restart", "web"], check=True)

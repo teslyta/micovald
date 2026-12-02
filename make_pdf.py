@@ -70,9 +70,4 @@ d4.text((48, H - 55), "Copyright © 2026 Сивкова Ольга. Репози
 p1.save(out, "PDF", resolution=150.0, save_all=True, append_images=[p2, p3, p4])
 shutil.copyfile(out, "report/MICOVALD_Showcase.pdf")
 
-rp = pathlib.Path("README.md")
-rt = rp.read_text(encoding="utf-8")
-if "07_pc_adm_stock.png" not in rt:
-    rt = rt.replace("06_pc_adm_orders.png)", "06_pc_adm_orders.png)\n\n### Складской отчёт по фасовкам и общему весу (`/owner?tab=stock`)\n![Складской отчёт ПК](https://github.com)")
-    rp.write_text(rt, encoding="utf-8")
-print("PDF_AND_README_UPDATED_OK:", out)
+print("PDF_UPDATED_CLEANLY:", out)

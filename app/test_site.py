@@ -359,3 +359,8 @@ print("AT_52_TO_54_MARKETPLACE_FEATURES_OK")
 _p55_html = client.get(f"/product/{get_products()[0]['id']}").text
 assert 'id="prod-qty-note"' in _p55_html and "initProdQtyPriceSync" in _p55_html, "AT-55 FAIL"
 print("AT_55_PRODUCT_QTY_TOTAL_SYNC_OK")
+
+# AT-56: Dynamic remaining stock indicator ('останется N шт.') on quantity increase in product.html
+_p56 = client.get(f"/product/{get_products()[0]['id']}").text
+assert 'id="prod-stock-line"' in _p56 and "останется " in _p56, "AT-56 FAIL"
+print("AT_56_DYNAMIC_REMAINING_STOCK_DISPLAY_OK")

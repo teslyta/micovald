@@ -11,7 +11,8 @@
         <a href="/account" style="color:#2E7D32; font-weight:700; text-decoration:none; font-size:13px;">← В личный кабинет</a>
     </div>
 
-    <div id="t-stock" class="tab-pane card" style="display:{{ 'block' if cur_tab=='stock' else 'none' }}; border-top:4px solid #2E7D32;">
+    {% if cur_tab == 'stock' %}
+    <div id="t-stock" class="tab-pane card" style="border-top:4px solid #2E7D32;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <h2 style="color:#133829; margin:0;">Сводка остатков по фасовкам и объёму (весу)</h2>
             <a href="/owner/stock.csv" style="background:#133829; color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:700;">📥 Скачать отчёт склада (CSV)</a>
@@ -46,7 +47,9 @@
         </div>
     </div>
 
-    <div id="t-orders" class="tab-pane card" style="display:{{ 'block' if cur_tab=='orders' else 'none' }}; border-top:4px solid #E67E22;">
+    {% endif %}
+    {% if cur_tab == 'orders' %}
+    <div id="t-orders" class="tab-pane card" style="border-top:4px solid #E67E22;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <h2 style="color:#133829;">Заказы, трек-номера и КУДиР ФНС</h2>
             <form action="/owner/clear-test" method="post" onsubmit="return confirm('Удалить все тестовые заказы и обнулить статистику визитов?')" style="display:inline;margin:0;"><button style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🧹 Очистить тестовые данные</button></form>
@@ -94,6 +97,7 @@
             {% else %}<div style="color:#6B7280; font-size:13px;">Заказов и записей пока нет.</div>{% endfor %}
         </div>
     </div>
+    {% endif %}
     <div id="t-stats" class="tab-pane card" style="display:{{ 'block' if cur_tab=='stats' else 'none' }}; border-top:4px solid #059669;">
         <h2 style="color:#133829; margin-bottom:12px;">📊 Аналитика посетителей и воронка конверсии</h2>
         {% set v_list = (stats.visits.values()|list) if stats and stats.visits else [] %}

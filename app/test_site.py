@@ -393,21 +393,21 @@ _pdf_before = client.get("/catalog.pdf")
 assert "no-store" in _pdf_before.headers.get("cache-control", ""), "AT-64 FAIL: missing no-store header"
 _len_before = len(_pdf_before.content)
 
-_prods64 = load_products()
+_prods64 = get_products()
 _max_id64 = max([int(x.get("id", 0)) for x in _prods64] + [0]) + 1
 _prods64.append({"id": _max_id64, "name": "Тестовый субстрат AT-64", "cat": "Субстраты почвенные", "purp": "Теплица", "price": 999, "stock": 12, "desc": "Уникальное описание для проверки динамического обновления PDF-каталога при добавлении карточки товара.", "specs": {"Состав": "Биогумус 100%", "Фасовка": "50 г"}})
-save_products(_prods64)
+__import__("pathlib").Path("/app/data/products.json").write_text(__import__("json").dumps(_prods64, ensure_ascii=False, indent=2), encoding="utf-8")
 _pdf_added = client.get("/catalog.pdf").content
 assert len(_pdf_added) != _len_before, "AT-64 FAIL: /catalog.pdf did not update after adding product"
 
 _prods64[-1]["desc"] = "Обновлённое описание товара AT-64 с расширенными характеристиками и новой ценой."
 _prods64[-1]["price"] = 1250
-save_products(_prods64)
+__import__("pathlib").Path("/app/data/products.json").write_text(__import__("json").dumps(_prods64, ensure_ascii=False, indent=2), encoding="utf-8")
 _pdf_updated = client.get("/catalog.pdf").content
 assert _pdf_updated != _pdf_added, "AT-64 FAIL: /catalog.pdf did not update after editing product"
 
 _prods64 = [x for x in _prods64 if int(x.get("id", 0)) != _max_id64]
-save_products(_prods64)
+__import__("pathlib").Path("/app/data/products.json").write_text(__import__("json").dumps(_prods64, ensure_ascii=False, indent=2), encoding="utf-8")
 _pdf_deleted = client.get("/catalog.pdf").content
 assert len(_pdf_deleted) == _len_before, "AT-64 FAIL: /catalog.pdf did not revert after deleting product"
 print("AT_64_DYNAMIC_PDF_CRUD_SYNC_OK")

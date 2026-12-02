@@ -10,3 +10,4 @@ SMTP_USER=
 SMTP_PASS=
 OWNER_EMAIL=
 SMS_RU_API_ID=
+VK_GROUP_URL=https://vk.ru/gliover

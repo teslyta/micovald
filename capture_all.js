@@ -8,7 +8,7 @@ const { execSync } = require('child_process');
   const cleanOverlays = async (p, showBadge = false) => {
     await p.evaluate((sb) => {
       document.body.style.position = 'relative';
-      let btn = document.querySelector('button[aria-label="Чат"]');
+      let btn = document.querySelector('button[onclick*="toggleChatBox"]');
       if (btn && btn.parentElement) {
         let wrap = btn.parentElement;
         wrap.style.setProperty('position', 'absolute', 'important');

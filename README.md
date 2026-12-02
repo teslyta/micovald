@@ -13,7 +13,7 @@ https://github.com/teslyta/micovald/raw/main/docs/video/demo_micovald.mp4
 
 - **Автор проекта и архитектор:** Сивкова Ольга
 - **AI-соавтор разработки:** Google AI (Gemini)
-- **Презентационный PDF-отчёт (все экраны ПК, мобильная версия и план по дням):** [Открыть MICOVALD_Showcase_2026-12-02.pdf (Актуальный релиз v1.2)](report/MICOVALD_Showcase_2026-12-02.pdf) | [Архивный отчёт v1.0](report/MICOVALD_Showcase.pdf)
+- **Презентационный PDF-отчёт (все экраны ПК, мобильная версия и план по дням):** [Открыть MICOVALD_Showcase_2026-12-02.pdf (Актуальный релиз v1.2)](report/MICOVALD_Showcase_2026-12-02.pdf) | [Архивный отчёт v1.0](report/MICOVALD_Showcase_2026-12-02.pdf)
 
 ---
 

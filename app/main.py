@@ -309,7 +309,7 @@ async def owner_p(request: Request, msg: str = ""):
     return templates.TemplateResponse(request, "owner.html", ctx(request, all_chats=load_chats(), topics=get_topics(), farmers=get_farmers(), msg=msg, recs=recs, inc=inc, exp=exp, adm_2fa=adm.get("2fa", False), all_users=load_users(), stats=get_stats(), promos=get_promos()))
 
 @app.post("/owner/lecture")
-async def save_lec(request: Request, topic: str = Form(...), new_cat: str = Form(""), new_desc: str = Form(""), lec_id: int = Form(0), title: str = Form(...), text: str = Form(""), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None)):
+async def save_lec(request: Request, topic: str = Form(...), new_cat: str = Form(""), new_desc: str = Form(""), lec_id: int = Form(0), title: str = Form(...), text: str = Form(""), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None), variants_raw: str = Form("")):
     if not is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))): return RedirectResponse("/login", 303)
     data = get_topics()
     if topic == "__new__" and new_cat.strip():
@@ -361,7 +361,7 @@ async def del_prod(request: Request, pid: int):
     return RedirectResponse("/", 303)
 
 @app.post("/owner/about")
-async def save_about(request: Request, title: str = Form(...), text: str = Form(...), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None)):
+async def save_about(request: Request, title: str = Form(...), text: str = Form(...), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None), variants_raw: str = Form("")):
     if not is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))): return RedirectResponse("/login", 303)
     ab = get_about(); ab["title"], ab["text"] = title, text
     if photo and photo.filename: ab["img"] = await save_safe_image(photo, "about")
@@ -429,11 +429,11 @@ async def logout():
 async def save_prod_get(): return RedirectResponse("/", 303)
 
 @app.post("/owner/product-save")
-async def save_prod_full(request: Request, pid: int = Form(0), name: str = Form(...), desc: str = Form(""), price: int = Form(...), stock: int = Form(1), cat: str = Form(""), new_cat: str = Form(""), purp: str = Form(""), new_purp: str = Form(""), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None)):
+async def save_prod_full(request: Request, pid: int = Form(0), name: str = Form(...), desc: str = Form(""), price: int = Form(...), stock: int = Form(1), cat: str = Form(""), new_cat: str = Form(""), purp: str = Form(""), new_purp: str = Form(""), photo: UploadFile = File(None), extra_photos: list[UploadFile] = File(None), variants_raw: str = Form("")):
     if not is_admin_user(verify_session(request.cookies.get("user", ""), request.headers.get("user-agent", ""))): return RedirectResponse("/login", 303)
     c_val = new_cat.strip() or cat
     p_val = new_purp.strip() or purp
-    sw_hit = check_stop_words(f"{name} {desc} {c_val} {p_val}")
+    sw_hit = check_stop_words(f"{name} {desc} {c_val} {p_val} {variants_raw}")
     if sw_hit: return RedirectResponse(f"/product/{pid}?err_sw={urllib.parse.quote(", ".join(sw_hit))}" if pid > 0 else f"/?err=stop&sw={urllib.parse.quote(", ".join(sw_hit))}", 303)
     if new_cat.strip(): add_tax("directions", c_val)
     if new_purp.strip(): add_tax("purposes", p_val)
@@ -448,7 +448,15 @@ async def save_prod_full(request: Request, pid: int = Form(0), name: str = Form(
             u_ep = await save_safe_image(ep, "products")
             if u_ep and u_ep not in imgs_list: imgs_list.append(u_ep)
     save_undo(PROD_FILE, "изменение каталога", "/")
-    save_product({"name": name, "desc": desc, "slug": "substrates" if "субстрат" in c_val.lower() else "sets", "cat": c_val, "purp": p_val, "price": price, "stock": max(0, int(stock)), "img": img_url, "images": imgs_list}, pid)
+    new_vars = []
+    for line in (variants_raw or "").splitlines():
+        pts = [x.strip() for x in line.split("|")]
+        if len(pts) >= 3 and pts[2].isdigit():
+            new_vars.append({"sku": pts[0], "label": pts[1], "price": int(pts[2]), "stock": int(pts[3]) if len(pts) > 3 and pts[3].isdigit() else 10})
+    final_vars = new_vars if new_vars else old.get("variants", [])
+    final_price = final_vars[0]["price"] if final_vars else price
+    final_stock = sum(v.get("stock", 0) for v in final_vars) if final_vars else max(0, int(stock))
+    save_product({"name": name, "desc": desc, "slug": "substrates" if "субстрат" in c_val.lower() else "sets", "cat": c_val, "purp": p_val, "price": final_price, "stock": final_stock, "img": img_url, "images": imgs_list, "specs": old.get("specs", {}), "variants": final_vars}, pid)
     return RedirectResponse("/", 303)
 
 @app.post("/owner/stopword/add")

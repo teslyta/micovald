@@ -105,6 +105,8 @@
                     <select name="purp" style="padding:5px; font-size:12px; border:1px solid #ccc; border-radius:4px;">{% for pr in (used_purps or []) %}<option value="{{ pr }}" {{ 'selected' if p.purp==pr }}>{{ pr }}</option>{% endfor %}</select>
                     <input name="new_purp" placeholder="Новое назначение..." style="padding:5px; font-size:12px; border:1px solid #ccc; border-radius:4px;">
                     <textarea name="desc" rows="2" style="padding:5px; font-size:12px; border:1px solid #ccc; border-radius:4px;">{{ p.desc }}</textarea>
+                    <textarea name="variants_raw" rows="3" placeholder="Фасовки (строка: Артикул | Название | Цена | Остаток)" style="padding:5px; font-size:11px; border:1px solid #ccc; border-radius:4px;">{% for v in (p.variants or []) %}{{ v.sku or ("MVD-" ~ p.id) }} | {{ v.label }} | {{ v.price }} | {{ v.stock }}{{ "
+" if not loop.last }}{% endfor %}</textarea>
                     <button type="submit" class="btn-cart" style="padding:5px; font-size:12px;">Сохранить</button>
                 </form>
                 {% endif %}

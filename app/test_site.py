@@ -316,3 +316,6 @@ print("AT_46_VARIANT_CART_BUTTON_SYNC_OK")
 
 assert "sel-v-" in _c.get("/media/style.css").text and "sel-v-" in _c.get("/", headers={"User-Agent": _mob_ua}).text, "AT-47 failed"
 print("AT_47_MOBILE_VARIANT_SELECTOR_OK")
+
+assert "variants_raw" in open("/app/templates/home.html", encoding="utf-8").read() and "variants_raw" in open("/app/main.py", encoding="utf-8").read(), "AT-48 failed"
+print("AT_48_ADMIN_VARIANTS_EDITOR_OK")

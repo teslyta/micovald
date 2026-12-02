@@ -102,9 +102,16 @@ def reserve_stock(cart_items: list) -> tuple[bool, str, list]:
             raw_id = str(it.get("id", "0")); pid = int(raw_id.split(":")[0]); v_idx = int(raw_id.split(":")[1]) if ":" in raw_id else 0; qty = int(it.get("qty", 0))
             p = prods.get(pid)
             if not p or qty <= 0: return False, "Товар не найден", []
-            av = int(p.get("stock", 1))
+            has_v = bool(p.get("variants")) and v_idx < len(p["variants"])
+            av = int(p["variants"][v_idx].get("stock", p.get("stock", 1))) if has_v else int(p.get("stock", 1))
             if av < qty: return False, f"На складе доступно: {av} шт.", []
-            res.append({"id": pid, "name": ((p["name"] + " (" + p["variants"][v_idx]["label"] + ")") if p.get("variants") and v_idx < len(p["variants"]) else p["name"]), "price": int(p["variants"][v_idx]["price"] if p.get("variants") and v_idx < len(p["variants"]) else p["price"]), "qty": qty, "cat": p.get("cat", ""), "purp": p.get("purp", "")})
-        for r in res: prods[r["id"]]["stock"] = int(prods[r["id"]].get("stock", 1)) - r["qty"]
+            res.append({"id": pid, "v_idx": v_idx if has_v else -1, "name": ((p["name"] + " (" + p["variants"][v_idx]["label"] + ")") if has_v else p["name"]), "price": int(p["variants"][v_idx]["price"] if has_v else p["price"]), "qty": qty, "cat": p.get("cat", ""), "purp": p.get("purp", "")})
+        for r in res:
+            pr = prods[r["id"]]
+            if r["v_idx"] >= 0:
+                pr["variants"][r["v_idx"]]["stock"] = int(pr["variants"][r["v_idx"]].get("stock", 0)) - r["qty"]
+                pr["stock"] = sum(int(v.get("stock", 0)) for v in pr["variants"])
+            else:
+                pr["stock"] = int(pr.get("stock", 1)) - r["qty"]
         atomic_save(PROD_FILE, list(prods.values()))
         return True, "", res

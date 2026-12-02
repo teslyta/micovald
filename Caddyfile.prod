@@ -12,5 +12,8 @@ micovald.ru, www.micovald.ru {
         root * /srv/media
         file_server
     }
+    encode zstd gzip
+    @static path /media/*
+    header @static Cache-Control "public, max-age=604800"
     reverse_proxy web:8000
 }

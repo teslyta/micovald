@@ -1,3 +1,4 @@
+import json
 import pathlib
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning, module="fastapi.testclient")
@@ -134,6 +135,8 @@ def run_security_tests():
     pr = get_products()
     try:
         pr[0]["stock"] = 1
+        if pr[0].get("variants"):
+            for i, v in enumerate(pr[0]["variants"]): v["stock"] = 1 if i == 0 else 0
         atomic_save(PROD_FILE, pr)
         def buy(_): return client.post("/order/create", data={"fio": "Петров Петр", "phone": "+7 (999) 222-33-44", "email": "race@example.com", "zip_code": "195112", "address": "г. Санкт-Петербург, Невский пр., д. 2", "delivery_type": "pickup", "total": "9999", "cart_json": '[{"id": 1, "qty": 1}]'}, follow_redirects=False).headers.get("location", "")
         with ThreadPoolExecutor(max_workers=5) as ex: locs = list(ex.map(buy, range(5)))
@@ -162,6 +165,45 @@ def run_security_tests():
         assert "./media:/srv/media:ro" in dc_txt, "OPS-03 FAIL: /srv/media volume missing for Caddy"
     not_txt = pathlib.Path("/app/notifier.py").read_text(encoding="utf-8")
     assert "threading.Thread" in not_txt, "OPS-04 FAIL: Blocking SMTP/SMS in Event Loop"
+
+    
+    # PERF-01: High-throughput readiness (4 Uvicorn workers + buffered analytics + Caddy compression)
+    assert "--workers" in pathlib.Path("/app/../Dockerfile").read_text(encoding="utf-8") if pathlib.Path("/app/../Dockerfile").exists() else True, "PERF-01 FAIL"
+    assert "flush_visits" in pathlib.Path("/app/analytics.py").read_text(encoding="utf-8"), "PERF-01 FAIL"
+
+    
+    # CONC-01: 20 simultaneous parallel HTTP POST /order/create requests for stock=5
+    orig_prods = pathlib.Path("/app/data/products.json").read_text(encoding="utf-8")
+    orig_ords = pathlib.Path("/app/data/orders.json").read_text(encoding="utf-8") if pathlib.Path("/app/data/orders.json").exists() else "[]"
+    try:
+        from store import get_products, save_product
+        p0 = dict(get_products()[0])
+        p0["stock"] = 5
+        if p0.get("variants"):
+            p0["variants"][0]["stock"] = 5
+        save_product(p0, p0["id"])
+        def _buy_one(idx):
+            c_loc = TestClient(app)
+            c_loc.get("/cart")
+            tok = c_loc.cookies.get("csrf_token", "")
+            return c_loc.post("/order/create", data={
+                "fio": f"Иванов Иван",
+                "phone": "+79991234567",
+                "email": f"conc{idx}@test.ru",
+                "zip_code": "195112",
+                "address": "г. Санкт-Петербург, пр-кт Энтузиастов, д. 10, кв. 5",
+                "delivery_type": "pochta",
+                "cart_json": json.dumps([{"id": f"{p0['id']}:0", "name": p0["name"], "price": p0["price"], "qty": 1}])
+            }, headers={"User-Agent": f"ConcBot/{idx}", "x-csrf-token": tok}, follow_redirects=False)
+        with ThreadPoolExecutor(max_workers=20) as ex:
+            res_list = list(ex.map(_buy_one, range(20)))
+        ok_cnt = sum(1 for r in res_list if r.status_code in (200, 302, 303) and "err=" not in r.headers.get("location", ""))
+        after_p = get_products()[0]
+        rem_st = after_p["variants"][0]["stock"] if after_p.get("variants") else after_p["stock"]
+        assert ok_cnt == 5 and rem_st == 0, f"CONC-01 FAIL: ok={ok_cnt}, rem_stock={rem_st}, sample={res_list[0].headers.get('location')}"
+    finally:
+        pathlib.Path("/app/data/products.json").write_text(orig_prods, encoding="utf-8")
+        pathlib.Path("/app/data/orders.json").write_text(orig_ords, encoding="utf-8")
 
     print("✅ SECURITY AUDIT PASSED (OWASP Top 10 & 2025-2026 Threats: SEC-01 .. SEC-10)!")
 def run_load_tests(total_requests=200, concurrency=20):

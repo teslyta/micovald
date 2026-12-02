@@ -368,5 +368,5 @@ print("AT_56_DYNAMIC_REMAINING_STOCK_DISPLAY_OK")
 assert "onProdQtyInput(this)" in client.get(f"/product/{get_products()[0]['id']}").text and "setCartQty(" in client.get("/cart").text, "AT-57..58 FAIL"
 print("AT_57_TO_58_MANUAL_QTY_AND_CART_SUMMARY_OK")
 
-assert "основатель и производитель MICOVALD" in client.get("/").text, "AT-59 FAIL"
+assert "основатель и производитель MICOVALD" in client.get("/").text and client.get("/media/Vera.png").status_code == 200, "AT-59 FAIL"
 print("AT_59_FOUNDER_PERSONAL_BRAND_BANNER_OK")

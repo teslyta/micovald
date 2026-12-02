@@ -2,7 +2,14 @@
 {% block content %}
 <div class="card" style="max-width:900px; margin:20px auto; padding:24px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h1 style="color:#133829; font-size:22px;">{{ about.title }}</h1>
+        <div style="display:flex; align-items:center; gap:16px; background:#F3F8F5; border:1px solid #C6DDD0; border-radius:12px; padding:14px 16px; margin-bottom:16px; flex-wrap:wrap;">
+  <img src="/media/Vera.png" alt="Вера — основатель и производитель MICOVALD" style="width:76px; height:76px; border-radius:50%; object-fit:cover; object-position:center top; border:2px solid #2E7D32; flex-shrink:0;">
+  <div style="flex:1; min-width:220px; font-size:13.5px; color:#1F2937; line-height:1.45;">
+    <div style="font-weight:800; color:#133829; font-size:16px;">Вера — основатель и производитель MICOVALD</div>
+    <div style="margin-top:4px;">Автор рецептур почвенных биосубстратов MICOVALD (г. Санкт-Петербург). Лично контролирует лабораторную чистоту, качество каждой партии и консультирует покупателей и фермерские хозяйства.</div>
+  </div>
+</div>
+<h1 style="color:#133829; font-size:22px;">{{ about.title }}</h1>
         {% if is_admin %}<button type="button" onclick="let f=document.getElementById('ed-ab'); f.style.display=f.style.display==='none'?'flex':'none'" class="filter-btn active" style="cursor:pointer; background:#2E7D32;">✎ Редактировать страницу</button>{% endif %}
     </div>
 

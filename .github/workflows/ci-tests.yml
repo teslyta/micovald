@@ -21,7 +21,7 @@ jobs:
           printf "RIFF\x1a\x00\x00\x00WEBPVP8 \x0e\x00\x00\x00\x10\x00\x00\x9d\x01\x2a\x01\x00\x01\x00\x00\x34\x25\xa4\x00\x03\x70\x00\xfe\xfb\x94\x00\x00" > media/products/p1.webp
           cat << 'JSON' > data/products.json
           [
-            {"id": 1, "slug": "substrates", "name": "Миковальд СП", "cat": "Субстраты почвенные", "purp": "Теплица и рассада", "price": 450, "stock": 25, "img": "/media/products/p1.webp", "desc": "Почвенный биосубстрат для рассады и овощных культур.", "variants": [{"sku": "MVD-SP-10G", "label": "10 г • 1 шт. (100 доз)", "price": 450, "stock": 25}]},
+            {"id": 1, "slug": "substrates", "name": "Миковальд СП", "cat": "Субстраты почвенные", "purp": "Теплица и рассада", "price": 450, "stock": 25, "img": "/media/products/p1.webp", "desc": "Почвенный биосубстрат для рассады и овощных культур.", "specs": {"Назначение субстрата": "Универсальное: овощные и плодово-ягодные культуры"}, "variants": [{"sku": "MVD-SP-10G", "label": "10 г • 1 шт. (100 доз)", "price": 450, "stock": 25}]},
             {"id": 2, "slug": "sets", "name": "Миковальд, набор №3 К и Т", "cat": "Наборы и комплекты", "purp": "Открытый грунт и сад", "price": 2134, "stock": 10, "img": "/media/products/p1.webp", "desc": "Комплексный набор субстратов для теплиц и открытого грунта.", "variants": [{"sku": "MVD-SET-3", "label": "3 пакета", "price": 2134, "stock": 10}]},
             {"id": 3, "slug": "substrates", "name": "Миковальд Б", "cat": "Субстраты почвенные", "purp": "Теплица и рассада", "price": 560, "stock": 25, "img": "/media/products/p1.webp", "desc": "Биосубстрат для садовых и тепличных культур.", "variants": [{"sku": "MVD-B-16G", "label": "16 г • 1 шт. (100 доз)", "price": 560, "stock": 25}]}
           ]

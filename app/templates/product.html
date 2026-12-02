@@ -299,9 +299,9 @@ function pickProdVar(btn, pid, idx, pr, lbl, st, disc) {
         : ('✓ В наличии на складе: ' + maxSt + ' шт.');
     }
     document.querySelectorAll('span, small, div').forEach(el => {
-      if (el.children.length === 0 && /^\(доступно \d+ шт\.\)/.test(el.innerText.trim())) {
+      if (el.children.length === 0 && /^\(доступно/.test(el.innerText.trim())) {
         let left = Math.max(0, maxSt - qty);
-        el.innerText = '(доступно ' + maxSt + ' шт., осталось выбрать ' + left + ' шт.)';
+        el.innerText = qty > 1 ? ('(останется ' + left + ' из ' + maxSt + ' шт.)') : ('(доступно ' + maxSt + ' шт.)');
       }
     });
   }

@@ -313,3 +313,6 @@ print("AT_45_DUAL_SELECT_WEIGHT_AND_PACK_OK")
 
 assert "id: String(id)" in open("/app/media/app.js", encoding="utf-8").read() and "id: String(id)" in open("/app/templates/base.html", encoding="utf-8").read(), "AT-46 failed"
 print("AT_46_VARIANT_CART_BUTTON_SYNC_OK")
+
+assert "sel-v-" in _c.get("/media/style.css").text and "sel-v-" in _c.get("/", headers={"User-Agent": _mob_ua}).text, "AT-47 failed"
+print("AT_47_MOBILE_VARIANT_SELECTOR_OK")

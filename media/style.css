@@ -110,3 +110,9 @@ header { background: linear-gradient(135deg, #0E2B20 0%, #184734 100%); color: #
   body { overflow-x: hidden; }
   img, video, iframe { max-width: 100%; height: auto; }
 }
+
+@media (max-width: 639px) {
+  select[id^="sel-v-"] { font-size: 11px !important; padding: 5px 4px !important; max-width: 100%; text-overflow: ellipsis; }
+  .ptab-btn { font-size: 12px !important; padding: 6px 10px !important; }
+  .ozon-qty-bar button { width: 28px !important; height: 28px !important; font-size: 16px !important; }
+}
